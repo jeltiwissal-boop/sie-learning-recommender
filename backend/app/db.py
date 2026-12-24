@@ -44,6 +44,8 @@ CREATE TABLE IF NOT EXISTS etl_runs (
   rows_extracted INTEGER, rows_loaded INTEGER, model_version TEXT, duration_ms REAL, note TEXT
 );
 CREATE TABLE IF NOT EXISTS erasure_log (id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, scope TEXT, rows_deleted INTEGER);
+-- Sessions administrateur : chaque jeton admin porte un identifiant (jti) vérifié à chaque requête ; déconnexion = révocation
+CREATE TABLE IF NOT EXISTS admin_sessions (jti TEXT PRIMARY KEY, created_at TEXT, exp INTEGER, revoked_at TEXT);
 -- Entrepôt analytique (alimenté par l'ETL)
 CREATE TABLE IF NOT EXISTS fact_interactions (
   pseudo_id TEXT, item_id INTEGER, day TEXT, cohort TEXT, arm TEXT, opens INTEGER, dwell_sec REAL,

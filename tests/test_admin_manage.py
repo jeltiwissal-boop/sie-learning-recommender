@@ -68,3 +68,90 @@ def test_quiz_questions_kept_on_edit(client, admin_h):
     body.update(url=q.get("url"), content=q.get("content"), title=q["title"] + " ")
     assert client.put(f"/admin/resources/{q['id']}", json=body, headers=admin_h).status_code == 200
     assert client.get(f"/resources/{q['id']}").json()["n_questions"] == q["n_questions"] > 0
+
+
+
+# ---------- Sécurité de l'espace administrateur ----------
+def _admin_routes():
+    """Toutes les routes de l'espace administrateur, lues dans l'application elle-même (aucune n'est oubliée)."""
+    from app.main import app
+    out = []
+    for path, ops in app.openapi()["paths"].items():  # schéma OpenAPI : toutes les routes déclarées
+        if path.startswith("/admin") or path.startswith("/auth/admin/"):
+            out += [(m.upper(), path.replace("{item_id}", "1")) for m in ops]
+    assert len(out) >= 20
+    return out
+
+
+ADMIN_GETS = ["/admin/pulse", "/admin/students", "/admin/privacy", "/admin/resources", "/admin/logs?kind=exposures",
+              "/admin/overview", "/auth/admin/session"]
+
+
+def _login(client):
+    r = client.post("/auth/admin", json={"password": "test-admin-password"})
+    assert r.status_code == 200
+    return r.json()["token"]
+
+
+def _h(t):
+    return {"Authorization": "Bearer " + t}
+
+
+def test_admin_requires_valid_authentication(client, student):
+    """Accès direct à chaque URL administrateur (lecture et écriture) : sans jeton 401, jeton faux 401, jeton étudiant 403."""
+    _, sh = student()
+    for m, path in _admin_routes():
+        call = lambda **kw: client.request(m, path, json={} if m in ("POST", "PUT") else None, **kw)
+        assert call().status_code == 401, (m, path)
+        assert call(headers=_h("faux.jeton")).status_code == 401, (m, path)
+        assert call(headers=sh).status_code == 403, (m, path)
+    t = _login(client)
+    for path in ADMIN_GETS:
+        assert client.get(path, headers=_h(t)).status_code == 200, path
+
+
+def test_student_routes_refuse_admin_token(client):
+    """Séparation des rôles dans l'autre sens : l'administrateur n'agit pas comme un étudiant."""
+    t = _login(client)
+    for m, path in [("GET", "/me"), ("GET", "/me/history"), ("GET", "/me/export"), ("PUT", "/me/onboarding"),
+                    ("POST", "/me/reset-history"), ("DELETE", "/me"), ("POST", "/quiz/1/submit")]:
+        r = client.request(m, path, headers=_h(t), json={} if m in ("POST", "PUT") else None)
+        assert r.status_code == 403, (m, path, r.status_code)
+
+
+def test_signed_token_without_server_session_is_refused(client):
+    """Un ancien jeton (ou un jeton forgé sans session) ne suffit jamais, même correctement signé et non expiré."""
+    from app.security import make_token
+    assert client.get("/admin/pulse", headers=_h(make_token("admin", "admin"))).status_code == 401
+    assert client.get("/admin/pulse", headers=_h(make_token("admin", "admin", jti="inventé"))).status_code == 401
+
+
+def test_admin_logout_revokes_session(client):
+    """Déconnexion réelle : le jeton est révoqué côté serveur et ne fonctionne plus nulle part ; les autres sessions restent."""
+    t1, t2 = _login(client), _login(client)
+    assert client.post("/auth/admin/logout", headers=_h(t1)).status_code == 200
+    for path in ADMIN_GETS:
+        assert client.get(path, headers=_h(t1)).status_code == 401, path
+    assert client.post("/auth/admin/logout", headers=_h(t1)).status_code == 401
+    assert client.get("/admin/pulse", headers=_h(t2)).status_code == 200
+
+
+def test_admin_session_expiry(client):
+    """Expiration : 2 h au plus pour l'administrateur (12 h pour un étudiant) ; une session expirée est refusée."""
+    import time
+    from app import db
+    from app.security import make_token, read_token
+    t = _login(client)
+    data = read_token(t)
+    assert data["role"] == "admin" and data["exp"] - time.time() <= 2 * 3600 + 5
+    assert read_token(make_token("stu_x"))["exp"] - time.time() > 11 * 3600
+    with db.tx() as c:  # on fait expirer la session côté serveur
+        c.execute("UPDATE admin_sessions SET exp=? WHERE jti=?", (int(time.time()) - 1, data["jti"]))
+    assert client.get("/admin/pulse", headers=_h(t)).status_code == 401
+
+
+def test_admin_password_checks(client):
+    """Mauvais mot de passe ou mot de passe vide : aucun jeton délivré."""
+    for pw in ["faux", "", "test-admin-password "]:
+        r = client.post("/auth/admin", json={"password": pw})
+        assert r.status_code == 401 and "token" not in r.json()

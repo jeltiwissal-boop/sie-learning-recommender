@@ -6,7 +6,7 @@ import json
 import secrets
 import time
 
-from .config import HMAC_SALT, SECRET_KEY, TOKEN_TTL_H
+from .config import ADMIN_TOKEN_TTL_H, HMAC_SALT, SECRET_KEY, TOKEN_TTL_H
 
 ALIASES = ["Cèdre", "Arganier", "Olivier", "Tilleul", "Atlas", "Thuya", "Romarin", "Lierre", "Fougère", "Saule",
            "Chêne", "Figuier", "Amandier", "Grenadier", "Lavande", "Mousse", "Sauge", "Bouleau", "Érable", "Genêt"]
@@ -48,8 +48,12 @@ def _unb64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
-def make_token(sub: str, role: str = "student") -> str:
-    body = _b64(json.dumps({"sub": sub, "role": role, "exp": int(time.time()) + TOKEN_TTL_H * 3600}).encode())
+def make_token(sub: str, role: str = "student", jti: str | None = None, exp: int | None = None) -> str:
+    ttl = ADMIN_TOKEN_TTL_H if role == "admin" else TOKEN_TTL_H
+    payload = {"sub": sub, "role": role, "exp": exp or int(time.time()) + ttl * 3600}
+    if jti:
+        payload["jti"] = jti
+    body = _b64(json.dumps(payload).encode())
     sig = _b64(hmac.new(SECRET_KEY.encode(), body.encode(), hashlib.sha256).digest())
     return f"{body}.{sig}"
 

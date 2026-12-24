@@ -54,7 +54,7 @@ Ouvrir **http://localhost:8000** :
 | `/#/` | page d'accueil de **Learnify** (présentation courte) |
 | `/#/join` | consentement Loi 09-08 → inscription → préférences (cohorte, thèmes, formats, langues) |
 | `/#/app` | espace étudiant : Accueil · Mes recommandations · Catalogue · Mon historique · Mes données |
-| `/#/admin` | espace enseignant (mot de passe `ADMIN_PASSWORD`) |
+| `/#/admin` | espace administrateur (mot de passe `ADMIN_PASSWORD`, demandé à chaque entrée depuis l'accueil ; session de 2 h limitée à l'onglet) |
 | `/docs` | documentation OpenAPI interactive |
 
 Le frontend est servi par FastAPI (modules ES natifs, aucune étape de build).
@@ -111,8 +111,8 @@ organic-intelligence/
 │   ├── analytics.py       métriques en ligne, A/B, équité, impact, dérive, simulation MMR
 │   ├── monitoring.py      journaux JSON + tampon de latences
 │   ├── simulate.py        agents synthétiques (option §3.2), toujours is_synthetic = 1
-│   └── routers/           core (API publique), student (espace étudiant, droits), admin (espace enseignant)
-├── frontend/              SPA : accueil, espace étudiant, espace enseignant (sans étape de build)
+│   └── routers/           core (API publique), student (espace étudiant, droits), admin (espace administrateur)
+├── frontend/              SPA : accueil, espace étudiant, espace administrateur (sans étape de build)
 ├── artifacts/             config.json, offline_summary.json, loi_09_08_cadrage.json (+ artefacts OULAD)
 ├── data/                  catalog_m2sie.json, oulad/ (CSV OULAD), organic.db (créée au démarrage)
 ├── ml/                    notebook, validate_oulad.py, build_artifacts.py
@@ -135,7 +135,7 @@ organic-intelligence/
 Les hyperparamètres (poids, λ, h, W, n_cand, η, σ_c) sont **figés** par la validation hors ligne. L'ETL réapprend
 périodiquement, sur les interactions consenties, les composantes apprises du moteur : popularité par cours,
 popularité récente W = 7 j, seuils P75 / P95 du piège du clic. Chaque cycle publie une version `m2sie_vN`
-(instantané JSON + ligne `model_versions` avec la dérive mesurée), activable et réversible depuis l'espace enseignant (page Recommandations).
+(instantané JSON + ligne `model_versions` avec la dérive mesurée), activable et réversible depuis l'espace administrateur (page Recommandations).
 
 ## 5. Données OULAD et régénération des artefacts du notebook
 
@@ -197,7 +197,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 - L'ETL planifié s'entraîne sur le réel seul (`ETL_INCLUDE_SYNTHETIC=false`) ; l'inclusion du simulé est une action
   manuelle explicite, tracée dans la version (`trained_on`).
 - Les appels administrateur (inspection, tests de charge) ne créent **jamais** d'exposition.
-- Avant la collecte terrain : purger le simulé (espace enseignant → Recommandations → « Supprimer les données simulées »).
+- Avant la collecte terrain : purger le simulé (espace administrateur → Recommandations → « Supprimer les données simulées »).
 
 ## 7. Cadre éthique — Loi marocaine 09-08
 
@@ -217,7 +217,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 | HTTP, uvicorn 4 workers, 32 connexions | **P95 41,3 ms** |
 | HTTP, conteneur Docker, 16 connexions, 30 % sans cache | 876 req/s · **P95 33,4 ms** · sans cache P95 39,3 ms · 0 erreur |
 | Référence notebook (en processus, OULAD) | P95 2,64 ms avec historique, 3,95 ms cold-start |
-| Parcours navigateur (Playwright) | consentement → inscription → onboarding → recommandations → note / utile → progression / historique / catalogue / données → espace enseignant (réel puis simulé) → λ MMR → ETL → test de charge : **0 erreur JavaScript, 0 réponse 5xx** (validation de l'ancienne interface ; l'interface actuelle est vérifiée par `scripts/deploy_check.js`) |
+| Parcours navigateur (Playwright) | consentement → inscription → onboarding → recommandations → note / utile → progression / historique / catalogue / données → espace administrateur (réel puis simulé) → λ MMR → ETL → test de charge : **0 erreur JavaScript, 0 réponse 5xx** (validation de l'ancienne interface ; l'interface actuelle est vérifiée par `scripts/deploy_check.js`) |
 
 Avec **un seul** worker, la latence croît linéairement avec la concurrence (≈ 1,8 ms de calcul par requête, sérialisé par
 le GIL) : P95 2 ms à 1 connexion, 25 ms à 8, ~100 ms à 16. Déployer avec `WEB_CONCURRENCY` ≈ nombre de cœurs.
@@ -240,7 +240,7 @@ réellement calculées par le moteur pour chaque ressource : « Populaire dans t
 « En lien avec tes centres d'intérêt » / « Proche de ce que tu consultes » (similarité de contenu dominante, sans ou avec
 historique), « Pour varier tes lectures » (choix de diversification MMR) ; la phrase complète du moteur est dans la fiche.
 
-**Espace enseignant** — Vue d'ensemble (4 repères, état de la plateforme) · Ressources (consulter, ajouter, modifier,
+**Espace administrateur** — Vue d'ensemble (4 repères, état de la plateforme) · Ressources (consulter, ajouter, modifier,
 supprimer ; le catalogue modifié est conservé dans la base, donc répliqué avec elle, et le moteur est reconstruit
 aussitôt ; les popularités existantes sont réalignées par identifiant, une ressource ajoutée part sans popularité) ·
 Étudiants (alias, pseudonyme, cohorte, consentement, activité ; ni identifiant ni mot de passe) · Recommandations (état
@@ -282,7 +282,7 @@ grande taille sont détectables : l'interface le rappelle.
 
 | Livrable | Où | Ce qui est fait |
 |---|---|---|
-| **S4.1** Dashboard admin temps réel | Espace enseignant → Vue d'ensemble, `GET /admin/pulse` | « Pouls » toutes les 5 s (empreinte : dernier événement, exposition, ETL, inscrits, version, λ) ; la vue d'ensemble se recharge dès qu'une donnée change. Les tableaux détaillés restent accessibles par l'API. |
+| **S4.1** Dashboard admin temps réel | Espace administrateur → Vue d'ensemble, `GET /admin/pulse` | « Pouls » toutes les 5 s (empreinte : dernier événement, exposition, ETL, inscrits, version, λ) ; la vue d'ensemble se recharge dès qu'une donnée change. Les tableaux détaillés restent accessibles par l'API. |
 | **S4.2** A/B test + équité | sections A/B et TN vs TA | Welch + **Holm** sur les 4 métriques, **IC bootstrap** de B − A, **effet minimal détectable**, effet de B **par cohorte** TN / TA ; équité TN − TA par étudiant avec IC bootstrap et **test de permutation**. A/B plutôt que bandit : justification affichée (puissance, estimation non biaisée). |
 | **S4.3** Ré-entraînement sur données terrain | `backend/app/validation.py`, section ETL | Chaque cycle ETL réapprend popularités et seuils du piège du clic, puis **backtest temporel** (coupure J − 3, vérité = consultations **spontanées** du catalogue, pour éviter le biais d'exposition) contre la version active et v0 ; la version **rejetée** si l'IC95 de Δ nDCG@10 est entièrement négatif (enregistrée, non activée) ; « promue sans validation » si < 5 étudiants évaluables. |
 | **S4.4** Rapport 10–15 p. et carte du modèle | `docs/rapport/rapport_S4.pdf`, `docs/MODEL_CARD.md` | Générés par `python scripts/build_report.py --db data/organic.db` à partir des résultats réels (résumé enrichi, mesures de charge, base terrain réelle, pytest). Sans participation réelle, la section terrain l'indique et ne rapporte aucun chiffre. |

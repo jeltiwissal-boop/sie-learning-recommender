@@ -1,3 +1,5 @@
+import time
+
 from fastapi import Header, HTTPException
 
 from . import db
@@ -10,7 +12,16 @@ def _token(authorization):
     data = read_token(authorization.split(" ", 1)[1])
     if not data:
         raise HTTPException(401, "Jeton invalide ou expiré")
+    if data.get("role") == "admin":
+        _check_admin_session(data)
     return data
+
+
+def _check_admin_session(data):
+    """Un jeton administrateur signé ne suffit pas : sa session doit exister côté serveur, active et non expirée."""
+    s = db.q1("SELECT exp, revoked_at FROM admin_sessions WHERE jti=?", (data.get("jti") or "",))
+    if not s or s["revoked_at"] or s["exp"] <= time.time():
+        raise HTTPException(401, "Session administrateur expirée ou fermée : reconnectez-vous")
 
 
 def current_user(authorization: str | None = Header(None)):

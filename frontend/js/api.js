@@ -4,10 +4,12 @@ export const session = {
   get: () => JSON.parse(localStorage.getItem(KEY) || "null"),
   set: (s) => localStorage.setItem(KEY, JSON.stringify(s)),
   clear: () => localStorage.removeItem(KEY),
-  admin: () => localStorage.getItem(AKEY),
-  setAdmin: (t) => localStorage.setItem(AKEY, t),
-  clearAdmin: () => localStorage.removeItem(AKEY),
+  // Jeton administrateur : gardé pour l'onglet ouvert seulement (sessionStorage), jamais d'un jour à l'autre.
+  admin: () => sessionStorage.getItem(AKEY),
+  setAdmin: (t) => sessionStorage.setItem(AKEY, t),
+  clearAdmin: () => sessionStorage.removeItem(AKEY),
 };
+localStorage.removeItem(AKEY); // ancien emplacement : on efface tout jeton administrateur resté dans le navigateur
 export async function api(path, { method = "GET", body, admin = false, raw = false } = {}) {
   const headers = { "Content-Type": "application/json" };
   const tok = admin ? session.admin() : session.get()?.token;
@@ -17,6 +19,8 @@ export async function api(path, { method = "GET", body, admin = false, raw = fal
   let data = null;
   try { data = await res.json(); } catch { /* vide */ }
   if (!res.ok) {
+    // session administrateur expirée, révoquée ou absente : on oublie le jeton et on redemande le mot de passe
+    if (admin && res.status === 401) { session.clearAdmin(); if (location.hash.startsWith("#/admin")) location.hash = "#/admin/login"; }
     const msg = Array.isArray(data?.detail) ? data.detail.map(d => d.msg).join(" · ") : (data?.detail || res.statusText);
     const err = new Error(msg); err.status = res.status; throw err;
   }

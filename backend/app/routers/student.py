@@ -6,7 +6,7 @@ from pydantic import BaseModel, Field
 
 from .. import db
 from ..config import ADMIN_PASSWORD, LOI_SPEC, POLICY_VERSION
-from ..deps import current_user
+from ..deps import admin as admin_auth, current_user
 from ..engine import service
 from ..feature_store import iso
 from ..monitoring import log_event
@@ -104,9 +104,33 @@ class AdminLogin(BaseModel):
 @router.post("/auth/admin")
 def admin_login(body: AdminLogin):
     import hmac
-    if not hmac.compare_digest(body.password, ADMIN_PASSWORD):
+    import secrets
+    import time
+    from ..config import ADMIN_TOKEN_TTL_H
+    if not hmac.compare_digest(body.password.encode(), ADMIN_PASSWORD.encode()):
+        log_event("admin_login_failed")
         raise HTTPException(401, "Mot de passe administrateur incorrect")
-    return {"token": make_token("admin", "admin")}
+    jti, exp = secrets.token_urlsafe(18), int(time.time()) + ADMIN_TOKEN_TTL_H * 3600
+    with db.tx() as c:
+        c.execute("DELETE FROM admin_sessions WHERE exp < ?", (int(time.time()) - 86400,))  # ménage des sessions anciennes
+        c.execute("INSERT INTO admin_sessions(jti, created_at, exp) VALUES (?,?,?)", (jti, iso(), exp))
+    log_event("admin_login")
+    return {"token": make_token("admin", "admin", jti=jti, exp=exp), "expires_at": exp}
+
+
+@router.get("/auth/admin/session")
+def admin_session(a=Depends(admin_auth)):
+    """Vérifie, avant tout affichage de l'espace administrateur, que la session est encore valide."""
+    return {"valid": True, "expires_at": a["exp"]}
+
+
+@router.post("/auth/admin/logout")
+def admin_logout(a=Depends(admin_auth)):
+    """Déconnexion réelle : la session est révoquée côté serveur, le jeton devient inutilisable partout."""
+    with db.tx() as c:
+        c.execute("UPDATE admin_sessions SET revoked_at=? WHERE jti=?", (iso(), a["jti"]))
+    log_event("admin_logout")
+    return {"ok": True}
 
 
 @router.get("/me")

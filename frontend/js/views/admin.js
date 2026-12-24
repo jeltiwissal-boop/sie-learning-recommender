@@ -22,9 +22,9 @@ const bindSwitch = (redraw) => $$(".switch [data-s]").forEach((b) => (b.onclick 
 const synNote = () => (src() === "synthetic" ? `<p class="note">Données simulées : parcours générés pour tester la plateforme. Ce ne sont pas des étudiants réels.</p>` : "");
 
 export async function adminLogin(root) {
-  root.innerHTML = `<div class="gate"><aside class="side">${brand("#/", "Retour à l'accueil")}<div><h2>Espace enseignant</h2><p>Gestion du catalogue, des comptes et suivi du moteur de recommandation.</p></div></aside>
+  root.innerHTML = `<div class="gate"><aside class="side">${brand("#/", "Retour à l'accueil")}<div><h2>Espace administrateur</h2><p>Réservé à l'administrateur de la plateforme. Les étudiants se connectent depuis l'accueil, avec leur propre compte.</p></div></aside>
     <main class="main"><h1>Connexion administrateur</h1>
-    <form id="f"><div class="field"><label for="p">Mot de passe</label><input class="input" id="p" type="password" name="p" required autocomplete="current-password"></div>
+    <form id="f"><div class="field"><label for="p">Mot de passe administrateur</label><input class="input" id="p" type="password" name="p" required autocomplete="current-password"></div>
     <p class="err" id="err"></p><button class="btn">Se connecter</button></form></main></div>`;
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
@@ -34,15 +34,22 @@ export async function adminLogin(root) {
 }
 
 export async function admin(root, page = "overview") {
+  if (page === "login") { session.clearAdmin(); return adminLogin(root); } // entrée depuis l'accueil : mot de passe exigé
   if (!session.admin()) return adminLogin(root);
+  try { await api("/auth/admin/session", { admin: true }); } // vérification côté serveur avant tout affichage
+  catch { session.clearAdmin(); return adminLogin(root); }
   if (!PAGES.some(([k]) => k === page)) page = "overview";
   const title = PAGES.find(([k]) => k === page)[1];
   root.innerHTML = `<div class="shell">
-    <aside class="side-nav">${brand("#/admin/overview", "Espace enseignant")}
+    <aside class="side-nav">${brand("#/admin/overview", "Espace administrateur")}
       <nav>${PAGES.map(([k, l]) => `<a href="#/admin/${k}" class="${k === page ? "on" : ""}">${l}</a>`).join("")}</nav>
       <a href="#/" id="alogout" class="logout">Se déconnecter</a></aside>
     <main class="page"><h1 class="page-title">${title}</h1><div id="sec" class="loading">Chargement…</div>${footer()}</main></div>`;
-  $("#alogout").onclick = () => session.clearAdmin();
+  $("#alogout").onclick = async (e) => {
+    e.preventDefault();
+    try { await api("/auth/admin/logout", { method: "POST", admin: true }); } catch { /* déjà fermée */ }
+    session.clearAdmin(); location.hash = "#/";
+  };
   const el = $("#sec");
   try { await VIEWS[page](el); el.classList.remove("loading"); }
   catch (e) {

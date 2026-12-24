@@ -23,7 +23,7 @@ export async function landing(root) {
         <div class="space">
           <h3>Administrateur</h3>
           <p>Gère les ressources, suis les comptes étudiants et le moteur de recommandation.</p>
-          <div class="cta"><a class="btn ghost" href="#/admin">Espace administrateur</a></div>
+          <div class="cta"><a class="btn ghost" href="#/admin/login">Espace administrateur</a></div>
         </div>
       </div>
     </section>

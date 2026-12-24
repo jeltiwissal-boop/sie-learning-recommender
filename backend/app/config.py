@@ -63,6 +63,7 @@ HMAC_SALT = _local_secret("RECSYS_HMAC_SALT", ".hmac_salt", lambda: secrets.toke
 ADMIN_PASSWORD = _local_secret("ADMIN_PASSWORD", ".admin_password", lambda: secrets.token_urlsafe(12))
 
 TOKEN_TTL_H = int(_env("TOKEN_TTL_H", 12))
+ADMIN_TOKEN_TTL_H = int(_env("ADMIN_TOKEN_TTL_H", 2))  # session administrateur plus courte
 ETL_INTERVAL_MIN = float(_env("ETL_INTERVAL_MIN", 15))
 ETL_INCLUDE_SYNTHETIC = _env("ETL_INCLUDE_SYNTHETIC", "false").lower() == "true"
 # Validation du réentraînement (S4.3) : backtest temporel sur les derniers jours, règle de promotion fixée d'avance
