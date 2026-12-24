@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Organic Intelligence — Rapport S4</title>
+    <style>
+@font-face { font-family: "Fraunces"; src: url("../../frontend/fonts/fraunces-latin-full-normal.woff2"); font-weight: 100 900; }
+@font-face { font-family: "Fraunces"; src: url("../../frontend/fonts/fraunces-latin-full-italic.woff2"); font-weight: 100 900; font-style: italic; }
+@font-face { font-family: "Instrument Sans"; src: url("../../frontend/fonts/instrument-sans-latin-wght-normal.woff2"); font-weight: 400 700; }
+@font-face { font-family: "Plex Mono"; src: url("../../frontend/fonts/ibm-plex-mono-latin-400-normal.woff2"); }
+@page { size: A4; margin: 17mm 17mm 18mm; }
+:root { --ivory:#F6F4EC; --forest:#183D32; --sage:#A7B69B; --olive:#626D48; --sand:#E8E0D1; --copper:#B77B53; --charcoal:#252B27; }
+* { box-sizing: border-box; }
+body { font: 400 10.2pt/1.5 "Instrument Sans", system-ui, sans-serif; color: var(--charcoal); margin: 0; }
+h1, h2, h3 { font-family: "Fraunces", Georgia, serif; font-weight: 420; color: var(--forest); line-height: 1.15; }
+h2 { font-size: 17pt; margin: 0 0 8pt; padding-top: 2pt; break-after: avoid; break-inside: avoid; }
+h2 .n { font: 500 8pt "Plex Mono", monospace; letter-spacing: .14em; color: var(--copper); display: block; margin-bottom: 3pt; }
+h3 { font-size: 12pt; margin: 12pt 0 4pt; break-after: avoid; }
+p { margin: 0 0 6pt; text-align: justify; hyphens: auto; }
+section { break-before: auto; margin-top: 16pt; }
+section.page { break-before: page; margin-top: 0; }
+ul { margin: 0 0 6pt 14pt; padding: 0; } li { margin: 0 0 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 8pt; font-size: 8.6pt; break-inside: avoid; }
+th { font: 500 7pt "Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--olive);
+     text-align: left; border-bottom: 1px solid var(--forest); padding: 3pt 4pt; }
+td { padding: 2.6pt 4pt; border-bottom: .5px solid #D9D2C3; vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+tr.hl td { background: #EEF1E8; font-weight: 600; }
+figure { margin: 6pt 0 10pt; break-inside: avoid; text-align: center; }
+figure img { border: .5px solid #D9D2C3; }
+figcaption { font-size: 8.4pt; color: #5B615C; margin-top: 3pt; text-align: left; }
+.box { border-left: 3px solid var(--copper); background: #F7F1E8; padding: 6pt 9pt; margin: 6pt 0 9pt; font-size: 9.4pt; break-inside: avoid; }
+.box.green { border-color: var(--forest); background: #EEF1E8; }
+.mono { font-family: "Plex Mono", monospace; font-size: 8.6pt; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 6pt 0 10pt; }
+.kpi { border: .5px solid #D9D2C3; padding: 6pt 8pt; }
+.kpi b { display: block; font: 400 17pt "Fraunces", serif; color: var(--forest); }
+.kpi span { font-size: 8pt; color: #5B615C; }
+.cover { height: 260mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; }
+.cover .top { font: 500 8.5pt "Plex Mono", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--olive); }
+.cover h1 { font-size: 34pt; margin: 30mm 0 6mm; }
+.cover h1 em { color: var(--copper); font-style: italic; }
+.cover .sub { font-size: 13pt; color: var(--olive); max-width: 140mm; }
+.cover .who { border-top: 1px solid var(--forest); padding-top: 8pt; font-size: 10pt; display: grid; grid-template-columns: 1fr 1fr; gap: 4pt 20pt; }
+.toc li { list-style: none; display: flex; justify-content: space-between; border-bottom: .5px dotted #C9C1B0; padding: 2pt 0; }
+.toc { margin-left: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; }
+.small { font-size: 8.6pt; color: #5B615C; }
+</style></head><body><div class="cover"><div class="top">Master 2 SIE · ENS Meknès · Mini-projet Piste 5 — Recommandation causale &amp; impact réel</div>
+    <div><h1>Organic Intelligence<br><em>de l'hybride hors ligne au terrain TN/TA</em></h1>
+    <p class="sub">Rapport final (S4.4) — conception, validation hors ligne sur OULAD, déploiement, collecte terrain M2 SIE,
+    A/B test, équité, réentraînement validé et carte du modèle.</p></div>
+    <div class="who"><div><span class="small">Binôme</span><br>Outmane HOUMRI · Wissal JELTI</div>
+    <div><span class="small">Généré le</span><br>20/12/2026 à 00:52 — <span class="mono">scripts/build_report.py</span></div>
+    <div><span class="small">Modèle</span><br>Hybride oulad_t150_v1 · w (NCF, CBF, POP) = (0,00, 0,25, 0,75) · λ = 0,7 · η = 0</div>
+    <div><span class="small">Données terrain à la génération</span><br>0 participant(s) réel(s) · 0 interaction(s)</div></div></div><section style="break-before:auto"><h2><span class="n">Résumé</span>Synthèse générale et résultats principaux</h2>
+    <p>Nous recommandons à des étudiants de M2 SIE des ressources pédagogiques non encore consultées. Le modèle est celui
+    du notebook de la Piste 5, entraîné et évalué sur OULAD complet (32 593 inscriptions,
+    6 364 ressources, 10 655 280 lignes de clics), puis servi sans modification de ses formules par une API
+    FastAPI. Sur la cohorte de test 2014J (T = 150 jours, 1 500 inscriptions), l'hybride final atteint
+    nDCG@10 = 0,3490 et HR@10 = 0,9773 avec une diversité intra-liste ILD = 0,857, contre
+    0,3636 / 0,790 pour la meilleure baseline (popularité récente). Il échange donc un peu de
+    pertinence contre beaucoup de diversité via MMR (λ = 0,7).</p>
+    <p>La composante causale (PSM, IPW, T-Learner) est implémentée mais <b>désactivée (η = 0)</b> : aucune estimation ne
+    satisfait la règle de validité fixée d'avance, et le contrôle négatif « page d'accueil » produit un effet de
+    +0,335, signe d'un confondant latent. Nous ne revendiquons donc pas d'effet causal.
+    À la date de génération, aucune donnée terrain réelle n'a encore été collectée : la section 7 présente le protocole et l'état de la plateforme sans chiffre de participation simulé.</p>
+    <p>La plateforme sert /recommend avec une P95 aller-retour de 23,1 ms
+    sous 16 connexions concurrentes (objectif &lt; 100 ms), sépare strictement données réelles et simulées, respecte la
+    Loi 09-08 et ne publie une nouvelle version du modèle qu'après un backtest temporel.</p>
+    <h3>Sommaire</h3><ol class="toc"><li><span>1. Problématique et objectifs</span></li><li><span>2. Données OULAD et protocole</span></li><li><span>3. Méthodes : modèle hybride, débiaisage, causalité</span></li><li><span>4. Résultats hors ligne</span></li><li><span>5. Analyse causale : pourquoi η = 0</span></li><li><span>6. Plateforme déployée (S3)</span></li><li><span>7. Terrain M2 SIE : collecte, A/B test et équité</span></li><li><span>8. Ré-entraînement validé et suivi temps réel</span></li><li><span>9. Limites, éthique et perspectives</span></li><li><span>10. Annexe A — Carte du modèle</span></li><li><span>11. Annexe B — Reproductibilité</span></li></ol></section><section class="page"><h2><span class="n">1</span>Problématique et objectifs</h2>
+    <p>Dans une plateforme d'apprentissage en ligne, le nombre de ressources disponibles rend le choix difficile, en particulier pour les étudiants en Temps Aménagé (TA) qui disposent de moins de créneaux de révision. L'objectif de la Piste 5 est de concevoir un moteur de recommandation orienté vers l'impact pédagogique réel et de le confronter à une collecte terrain. Trois principes méthodologiques encadrent le travail :</p>
+    <ul><li><b>Protocole hors ligne</b> : séparation temporelle stricte sans fuite future, comparaison à des baselines solides, intervalles de confiance bootstrap et tests appariés corrigés selon Holm.</li>
+    <li><b>Validité causale</b> : aucune estimation observationnelle n'est utilisée dans le score final sans passage des critères définis avant calcul, incluant un contrôle négatif.</li>
+    <li><b>Conformité terrain</b> : recueil du consentement, pseudonymisation HMAC, minimisation et droit à l'effacement (Loi 09-08), avec séparation stricte des agents synthétiques.</li></ul>
+    <p>Livrables S3–S4 : une API &lt; 100 ms, un feature store et le modèle servi, un LMS étudiant avec feedbacks,
+    des logs, du monitoring et un ETL, la collecte TN/TA, un tableau de bord administrateur temps réel, un A/B test avec équité,
+    un réentraînement sur les données terrain, ce rapport et la carte du modèle.</p>
+    <div class="box green"><b>Questions de recherche.</b> (Q1) Un hybride popularité récente + contenu + MMR fait-il mieux que
+    les baselines sur OULAD, en pertinence et en diversité ? (Q2) Peut-on identifier hors ligne un effet causal d'un type de
+    ressource sur la réussite ? (Q3) Sur le terrain, la variante hybride (B) améliore-t-elle l'engagement par rapport à la
+    popularité récente (A), et de façon équitable entre TN et TA ?</div></section><section class="flow"><h2><span class="n">2</span>Données OULAD et protocole</h2>
+    <p>OULAD (Open University Learning Analytics Dataset) compte 7 tables. Nous l'avons téléchargé depuis l'UCI Machine Learning
+    Repository, contrôlé par SHA-256 puis validé : schémas, volumétries, clés primaires, intégrité référentielle de toutes les
+    relations, domaines de valeurs (39 contrôles, 0 erreur(s)). Les CSV
+    ne sont jamais modifiés.</p>
+    <div class="kpis"><div class="kpi"><b>32 593</b><span>inscriptions</span></div>
+    <div class="kpi"><b>6 364</b><span>ressources VLE</span></div><div class="kpi"><b>10,66 M</b><span>lignes de clics</span></div>
+    <div class="kpi"><b>98,9 %</b><span>sparsité globale</span></div></div>
+    <figure><img src="figures/fig_eda_oulad.png" style="width:100%"><figcaption>Figure 1 — Exploration OULAD (sortie du notebook). Concentration extrême : Gini des clics = 0,903, 10 % des ressources = 86,6 % des clics.</figcaption></figure>
+    <p><b>Protocole.</b> Le split est temporel. On évalue sur la cohorte 2014J : l'historique est connu jusqu'au
+    jour T, et la vérité est faite des ressources consultées ensuite. La validation se fait à T = 90
+    (1 000 inscriptions), le test à T = 150 (1 500 inscriptions), pour un Top-10
+    parmi les seules ressources non encore vues. Les hyperparamètres sont choisis sur validation uniquement. Les cohortes
+    2013B, 2013J, 2014B servent à l'analyse causale. Le split respecte ainsi l'ordre du temps et n'utilise
+    jamais d'information future.</p></section><section><h2><span class="n">3</span>Méthodes</h2>
+    <h3>3.1 Modèle hybride</h3>
+    <p>Trois signaux sont standardisés (z-scores) parmi les candidats non vus de l'étudiant : NCF (NeuMF), contenu
+    (CBF TF-IDF sur type, période et thème, profil pondéré avec une demi-vie h = 14 j) et popularité récente
+    (fenêtre W = 7 j). Ils sont combinés selon trois patrons :</p>
+    <ul><li><b>Weighted</b> : s = Σ w<sub>k</sub>·z<sub>k</sub>. Les poids (NCF, CBF, POP) = (0,00, 0,25, 0,75)
+    ont été retenus sur une grille de 15 combinaisons (nDCG@10 val = 0,3448).</li>
+    <li><b>Switching</b> : un apprenant sans historique utilise un profil d'onboarding, enrichi en ligne par un questionnaire.</li>
+    <li><b>Cascade</b> : le score sélectionne les 100 meilleurs candidats, puis <b>MMR</b> (λ = 0,7)
+    les réordonne pour la diversité.</li></ul>
+    <p>NCF est évalué mais reçoit un poids nul : la validation le pénalise (voir l'ablation, section 4).</p>
+    <h3>3.2 Débiaisage effectivement servi</h3>
+    <ul><li><b>Piège du clic</b> : à T = 150, 347 inscriptions
+    (1,2 % des actives) cliquent beaucoup sans progresser. Leurs
+    15 575 paires reçoivent le poids minimal w = 1.</li>
+    <li>Les clics sont plafonnés au P95 par ressource (w = 1 + ln(1 + min(clics, P95))), et la standardisation se fait sur les
+    seuls candidats non vus.</li>
+    <li><b>MMR</b> contre la bulle de filtres et la sur-exposition des ressources populaires. Un audit d'équité et
+    d'exposition par type est réalisé (section 4).</li></ul>
+    <h3>3.3 Analyse causale</h3>
+    <p>On cherche si consulter un type de ressource k entre J60 et J90 cause la réussite finale. La population est formée des
+    17 029 inscriptions encore actives à J90 ; on dispose de 22
+    covariables pré-traitement (J ≤ 60). Les estimateurs sont :</p>
+    <ul><li>un appariement 1:1 sur score de propension, à l'intérieur de chaque cours (caliper 0,2σ du logit) ;</li>
+    <li>une pondération IPW (Hájek), des IC bootstrap et des E-values ;</li>
+    <li>un contrôle de robustesse à J60 et un T-Learner (HistGradientBoosting) pour l'hétérogénéité.</li></ul>
+    <p>Le terme causal entrerait dans le score sous la forme s = pertinence + η·c(u,i)/σ<sub>c</sub>.</p>
+    <figure><img src="figures/fig_dag.png" style="width:62%"><figcaption>Figure 2 — Graphe causal supposé : les covariables X confondent traitement T et réussite Y ; U (motivation, contexte) n'est pas observé.</figcaption></figure>
+    <div class="box"><b>Règle de validité, fixée avant de voir les résultats.</b> (1) max|SMD| après appariement &lt; 0,10 ; (2) ≥ 90 % des traités appariés ; (3) IC95 de l&#x27;ATT excluant 0 ; (4) contrôle négatif homepage NON significatif.
+    Une estimation n'est utilisée que si les quatre critères sont vrais ; sinon η = 0.</div></section><section><h2><span class="n">4</span>Résultats hors ligne (test 2014J)</h2>
+    <table class=""><thead><tr><th class="">Modèle</th><th class="n">Prec</th><th class="n">Recall</th><th class="n">nDCG@10</th><th class="n">IC95</th><th class="n">HR</th><th class="n">MRR</th><th class="n">ILD</th><th class="n">Cov.</th><th class="n">Nov.</th></tr></thead><tbody><tr><td class="">Popularité du cours</td><td class="n">0,179</td><td class="n">0,103</td><td class="n">0,1076</td><td class="n">[0.1012 ; 0.1139]</td><td class="n">0,739</td><td class="n">0,343</td><td class="n">0,778</td><td class="n">0,389</td><td class="n">1,12</td></tr><tr><td class="">Popularité récente (W=7)</td><td class="n">0,393</td><td class="n">0,238</td><td class="n">0,3636</td><td class="n">[0.3530 ; 0.3742]</td><td class="n">0,972</td><td class="n">0,732</td><td class="n">0,790</td><td class="n">0,217</td><td class="n">2,30</td></tr><tr><td class="">PureSVD (k=4)</td><td class="n">0,224</td><td class="n">0,128</td><td class="n">0,1796</td><td class="n">[0.1713 ; 0.1879]</td><td class="n">0,823</td><td class="n">0,463</td><td class="n">0,806</td><td class="n">0,426</td><td class="n">1,30</td></tr><tr><td class="">CBF TF-IDF (h=14)</td><td class="n">0,164</td><td class="n">0,098</td><td class="n">0,1452</td><td class="n">[0.1358 ; 0.1550]</td><td class="n">0,659</td><td class="n">0,374</td><td class="n">0,423</td><td class="n">0,478</td><td class="n">4,26</td></tr><tr><td class="">NCF (NeuMF)</td><td class="n">0,188</td><td class="n">0,113</td><td class="n">0,1188</td><td class="n">[0.1129 ; 0.1251]</td><td class="n">0,797</td><td class="n">0,378</td><td class="n">0,821</td><td class="n">0,563</td><td class="n">1,53</td></tr><tr><td class="">Hybride sans MMR (λ=1)</td><td class="n">0,417</td><td class="n">0,250</td><td class="n">0,3721</td><td class="n">[0.3617 ; 0.3825]</td><td class="n">0,975</td><td class="n">0,711</td><td class="n">0,741</td><td class="n">0,235</td><td class="n">2,40</td></tr><tr class="hl"><td class="">Hybride final (λ=0.7)</td><td class="n">0,388</td><td class="n">0,232</td><td class="n">0,3490</td><td class="n">[0.3399 ; 0.3583]</td><td class="n">0,977</td><td class="n">0,714</td><td class="n">0,857</td><td class="n">0,262</td><td class="n">2,25</td></tr></tbody></table>
+    <figure><img src="figures/fig_test_comparison.png" style="width:84%"><figcaption>Figure 3 — nDCG@10 avec IC bootstrap 95 % et compromis pertinence / diversité (sortie du notebook).</figcaption></figure>
+    <h3>4.1 Tests appariés (Wilcoxon, correction de Holm)</h3>
+    <table class=""><thead><tr><th class="">A</th><th class="">B</th><th class="n">Δ nDCG@10</th><th class="n">IC95</th><th class="n">p Holm</th><th class="">Conclusion</th></tr></thead><tbody><tr><td class="">Hybride final (λ=0.7)</td><td class="">Popularité du cours</td><td class="n">+0,2414</td><td class="n">[+0.2327 ; +0.2504]</td><td class="n">2,8·10<sup>-219</sup></td><td class="">A meilleur</td></tr><tr><td class="">Hybride final (λ=0.7)</td><td class="">Popularité récente (W=7)</td><td class="n">−0,0146</td><td class="n">[-0.0203 ; -0.0087]</td><td class="n">2,2·10<sup>-5</sup></td><td class="">A moins bon</td></tr><tr><td class="">Hybride final (λ=0.7)</td><td class="">PureSVD (k=4)</td><td class="n">+0,1694</td><td class="n">[+0.1609 ; +0.1784]</td><td class="n">4,6·10<sup>-175</sup></td><td class="">A meilleur</td></tr><tr><td class="">Hybride final (λ=0.7)</td><td class="">CBF TF-IDF (h=14)</td><td class="n">+0,2038</td><td class="n">[+0.1922 ; +0.2156]</td><td class="n">9,8·10<sup>-152</sup></td><td class="">A meilleur</td></tr><tr><td class="">Hybride final (λ=0.7)</td><td class="">NCF (NeuMF)</td><td class="n">+0,2302</td><td class="n">[+0.2209 ; +0.2399]</td><td class="n">3,2·10<sup>-208</sup></td><td class="">A meilleur</td></tr><tr><td class="">Hybride final (λ=0.7)</td><td class="">Hybride sans MMR (λ=1)</td><td class="n">−0,0231</td><td class="n">[-0.0275 ; -0.0186]</td><td class="n">4,4·10<sup>-19</sup></td><td class="">A moins bon</td></tr></tbody></table>
+    <p>L'hybride final bat nettement toutes les baselines sauf la popularité récente, qui garde un léger avantage en nDCG
+    (−0,0146). En contrepartie, la diversité est bien plus élevée (ILD 0,857
+    contre 0,790) et la couverture aussi (0,262 contre 0,217). Sans MMR, l'hybride
+    dépasse significativement la popularité récente (+0,0086, p Holm
+    2,2·10<sup>-5</sup>). Le choix λ = 0,7 est donc un arbitrage assumé en faveur de la diversité. Q1 reçoit
+    une réponse nuancée : l'hybride est meilleur en pertinence sans MMR, et meilleur en diversité avec MMR.</p>
+    <h3>4.2 Ablation</h3>
+    <table class=""><thead><tr><th class="">Variante</th><th class="n">poids</th><th class="n">nDCG@10</th><th class="n">ILD</th><th class="n">Cov.</th><th class="n">Δ nDCG</th><th class="">IC95</th><th class="n">p Holm</th></tr></thead><tbody><tr class="hl"><td class="">Hybride final</td><td class="n">(0.00, 0.25, 0.75)</td><td class="n">0,3490</td><td class="n">0,857</td><td class="n">0,262</td><td class="n">réf.</td><td class=""></td><td class="n">—</td></tr><tr><td class="">− MMR (λ = 1)</td><td class="n">(0.00, 0.25, 0.75)</td><td class="n">0,3721</td><td class="n">0,741</td><td class="n">0,235</td><td class="n">+0,0231</td><td class="">[+0.0186 ; +0.0275]</td><td class="n">5,9·10<sup>-19</sup></td></tr><tr><td class="">+ NCF (w_NCF = 0,25)</td><td class="n">(0.25, 0.19, 0.56)</td><td class="n">0,2944</td><td class="n">0,885</td><td class="n">0,416</td><td class="n">−0,0546</td><td class="">[-0.0603 ; -0.0489]</td><td class="n">4,6·10<sup>-78</sup></td></tr><tr><td class="">− CBF</td><td class="n">(0.00, 0.00, 1.00)</td><td class="n">0,3442</td><td class="n">0,877</td><td class="n">0,234</td><td class="n">−0,0048</td><td class="">[-0.0102 ; +0.0004]</td><td class="n">0,003</td></tr><tr><td class="">− popularité récente</td><td class="n">(0.00, 1.00, 0.00)</td><td class="n">0,1568</td><td class="n">0,556</td><td class="n">0,511</td><td class="n">−0,1922</td><td class="">[-0.2031 ; -0.1819]</td><td class="n">1,8·10<sup>-154</sup></td></tr><tr><td class="">− correction du piège du clic</td><td class="n">(0.00, 0.25, 0.75)</td><td class="n">0,3479</td><td class="n">0,857</td><td class="n">0,262</td><td class="n">−0,0011</td><td class="">[-0.0018 ; -0.0005]</td><td class="n">0,001</td></tr><tr><td class="">+ composante causale (exploratoire)</td><td class="n">(0.00, 0.25, 0.75)</td><td class="n">0,3496</td><td class="n">0,836</td><td class="n">0,313</td><td class="n">+0,0006</td><td class="">[-0.0046 ; +0.0057]</td><td class="n">0,033</td></tr><tr><td class="">+ NCF, − switching (NCF sur items cold)</td><td class="n">(0.25, 0.19, 0.56)</td><td class="n">0,2910</td><td class="n">0,885</td><td class="n">0,424</td><td class="n">−0,0034</td><td class="">[-0.0044 ; -0.0025]</td><td class="n">2,4·10<sup>-20</sup></td></tr></tbody></table>
+    <p>Popularité récente et contenu sont tous deux utiles. Ajouter NCF dégrade fortement le nDCG
+    (−0,0546). La correction du piège du clic apporte un gain faible mais significatif,
+    et la variante causale exploratoire n'apporte aucun gain démontré.</p>
+    <h3>4.3 Démarrage à froid, sensibilité MMR et équité</h3>
+    <p><b>Démarrage à froid côté apprenant</b> (nDCG@10) :
+    Popularité du cours 0,0058 · Popularité récente (W=7) 0,1089 · CBF (profil d&#x27;onboarding) 0,0160 · Hybride (switching cold-start) 0,0928.
+    <b>Démarrage à froid côté ressource</b> (T = 150) : CBF 0,508 contre 0,344 pour un choix
+    aléatoire, ce qui justifie le patron Switching.</p>
+    <div class="two"><figure><img src="figures/fig_mmr_tradeoff.png" style="width:100%"><figcaption>Figure 4 — Balayage de λ (MMR) : pertinence contre diversité et couverture.</figcaption></figure>
+    <figure><img src="figures/fig_fairness_audit.png" style="width:100%"><figcaption>Figure 5 — Audit d'équité hors ligne (genre, handicap, études, IMD, âge).</figcaption></figure></div>
+    <p>Aucun écart d'equal opportunity (Recall@10) n'est significatif après Holm. Seule la part de longue traîne exposée
+    diffère selon l'âge (écart −0,044,
+    p Holm 0,003, entre 0–35 ans et 35 ans et plus). Cet écart est aussi présent sous la popularité brute : il vient des données, pas du re-classement.</p></section><section><h2><span class="n">5</span>Analyse causale : pourquoi η = 0</h2>
+    <table class=""><thead><tr><th class="">Type</th><th class="n">(1) max|SMD|</th><th class="n">(2) appariés</th><th class="n">(3) ATT apparié [IC95]</th><th class="n">IPW</th><th class="n">ATT J60</th><th class="n">E-value</th><th class="">Décision</th></tr></thead><tbody><tr><td class="">oucontent</td><td class="n">0,144 ✗</td><td class="n">96,2 % ✓</td><td class="n">+0,260 [0,247 ; 0,272]</td><td class="n">+0,288</td><td class="n">+0.299 [+0.287 ; +0.310]</td><td class="n">2,62</td><td class="">rejetée</td></tr><tr><td class="">resource</td><td class="n">0,141 ✗</td><td class="n">98,6 % ✓</td><td class="n">+0,217 [0,204 ; 0,229]</td><td class="n">+0,223</td><td class="n">+0.240 [+0.226 ; +0.252]</td><td class="n">2,25</td><td class="">rejetée</td></tr><tr><td class="">subpage</td><td class="n">0,214 ✗</td><td class="n">94,4 % ✓</td><td class="n">+0,248 [0,236 ; 0,260]</td><td class="n">+0,245</td><td class="n">+0.277 [+0.266 ; +0.289]</td><td class="n">2,53</td><td class="">rejetée</td></tr><tr><td class="">url</td><td class="n">0,070 ✓</td><td class="n">98,2 % ✓</td><td class="n">+0,144 [0,127 ; 0,161]</td><td class="n">+0,147</td><td class="n">+0.161 [+0.144 ; +0.176]</td><td class="n">1,78</td><td class="">rejetée</td></tr><tr><td class="">forumng</td><td class="n">0,174 ✗</td><td class="n">91,7 % ✓</td><td class="n">+0,203 [0,190 ; 0,216]</td><td class="n">+0,225</td><td class="n">+0.266 [+0.253 ; +0.280]</td><td class="n">2,14</td><td class="">rejetée</td></tr><tr><td class="">quiz</td><td class="n">0,102 ✗</td><td class="n">99,7 % ✓</td><td class="n">+0,192 [0,177 ; 0,206]</td><td class="n">+0,175</td><td class="n">+0.224 [+0.208 ; +0.238]</td><td class="n">2,04</td><td class="">rejetée</td></tr><tr class="hl"><td class="">homepage (placebo)</td><td class="n">0,219</td><td class="n">78,3 %</td><td class="n">+0,335 [0,323 ; 0,346]</td><td class="n">+0,409</td><td class="n">—</td><td class="n">—</td><td class="">significatif</td></tr></tbody></table>
+    <figure><img src="figures/fig_psm_diagnostics.png" style="width:100%"><figcaption>Figure 6 — Diagnostics PSM : recouvrement des propensions et équilibre des covariables avant et après appariement (seuil 0,10).</figcaption></figure>
+    <p>Deux échecs indépendants expliquent la décision :</p>
+    <ul><li><b>Équilibre insuffisant</b> : seul <span class="mono">url</span> passe le critère (1).</li>
+    <li><b>Contrôle négatif positif</b> : visiter la page d'accueil, sans mécanisme plausible, « augmenterait » la réussite de
+    +0,335. Les 22 covariables ne captent donc pas un confondant (motivation, engagement), et les ATT des
+    six types (+0,14 à +0,26) en portent vraisemblablement la trace.</li></ul>
+    <p>Le notebook conclut <b>CAUSAL_VALID = False ⇒ η = 0</b>. C'est une décision méthodologique, pas une implémentation manquante.</p>
+    <table class=""><thead><tr><th class="">η (validation)</th><th class="n">nDCG@10</th><th class="n">HR@10</th><th class="n">ILD</th></tr></thead><tbody><tr class="hl"><td class="">0,00</td><td class="n">0,3442</td><td class="n">0,942</td><td class="n">0,819</td></tr><tr><td class="">0,10</td><td class="n">0,3446</td><td class="n">0,945</td><td class="n">0,812</td></tr><tr><td class="">0,25</td><td class="n">0,3384</td><td class="n">0,943</td><td class="n">0,802</td></tr><tr><td class="">0,50</td><td class="n">0,3270</td><td class="n">0,936</td><td class="n">0,790</td></tr><tr><td class="">1,00</td><td class="n">0,3052</td><td class="n">0,925</td><td class="n">0,776</td></tr></tbody></table>
+    <p>En validation, η > 0 n'apporte rien. En test, la variante η = 0,5 donne Δ nDCG@10 =
+    +0,0006 [-0.0046 ; +0.0057] : son IC inclut 0.</p>
+    <p>L'écart σ<sub>c</sub> = 0,1709 (ré-exécution) contre 0,1699 (sortie d'origine) vient des versions de
+    scikit-learn et de numpy. Comme σ<sub>c</sub> n'intervient que multiplié par η = 0, les résultats du modèle final sont
+    reproduits exactement.</p>
+    <div class="box"><b>Réponse à Q2 : non, pas avec OULAD.</b> Nous ne revendiquons pas la conformité causale complète de la Piste 5.
+    La voie valide passe par une variation exogène sur le terrain : une exploration randomisée avec propensions
+    journalisées (estimateur IPS), ou un encouragement randomisé (ITT / CACE), avec une analyse pré-enregistrée. Elle est
+    décrite dans <span class="mono">docs/CAUSAL_INVESTIGATION.md</span> et n'est pas activée.</div></section><section><h2><span class="n">6</span>Plateforme déployée (S3)</h2>
+    <p><b>Architecture.</b>
+    <ul><li>API FastAPI (uvicorn multi-processus) ;</li>
+    <li>SQLite en WAL, qui sert à la fois de base transactionnelle et d'entrepôt (<span class="mono">fact_interactions</span>, <span class="mono">agg_daily</span>) ;</li>
+    <li>feature store versionné : catalogue TF-IDF M2 SIE et instantanés de popularité par version ;</li>
+    <li>SPA sans framework pour l'étudiant et pour l'Observatoire ;</li>
+    <li>Docker et docker-compose.</li></ul>
+    Le moteur servi hérite de la classe exportée par le notebook (<span class="mono">recommender.py</span>), sans réécriture
+    des formules : poids, λ, h, W, n<sub>cand</sub>, η et σ<sub>c</sub> sont lus dans <span class="mono">config.json</span>. Des
+    tests vérifient la parité entre le module exporté et le notebook, qui est de 100 % sur 200 inscriptions.</p>
+    <h3>6.1 Latence de /recommend (objectif P95 &lt; 100 ms)</h3>
+    <table class=""><thead><tr><th class="">Connexions</th><th class="n">req/s</th><th class="n">P50 (ms)</th><th class="n">P95 (ms)</th><th class="n">P99 (ms)</th><th class="n">P95 serveur</th><th class="n">Erreurs</th><th class="">Verdict</th></tr></thead><tbody><tr><td class="">1</td><td class="n">478</td><td class="n">1,8</td><td class="n">2,9</td><td class="n">3,9</td><td class="n">2,1</td><td class="n">0</td><td class="">PASS</td></tr><tr><td class="">16</td><td class="n">1185</td><td class="n">12,6</td><td class="n">23,1</td><td class="n">28,3</td><td class="n">8,2</td><td class="n">0</td><td class="">PASS</td></tr><tr><td class="">32</td><td class="n">1184</td><td class="n">24,4</td><td class="n">48,4</td><td class="n">61,5</td><td class="n">12,3</td><td class="n">0</td><td class="">PASS</td></tr></tbody></table>
+    <p class="small">Mesures HTTP réelles (<span class="mono">scripts/load_test.py</span>, 3 000 requêtes, 4 workers, cache Top-K
+    actif, 30 % de requêtes forcées hors cache). Les rapports JSON sont dans <span class="mono">artifacts/measurements/</span>.
+    Pour référence, le notebook mesure en processus une P95 de 0,93 ms avec historique et
+    0,87 ms en démarrage à froid.</p>
+    <div class="two"><figure><img src="figures/ui_etudiant.jpg" style="width:100%"><figcaption>Figure 7 — LMS étudiant : écosystème de 10 recommandations expliquées, avec onboarding TN/TA, notes 1–5, « utile » et quiz.</figcaption></figure>
+    <figure><img src="figures/ui_overview.jpg" style="width:100%"><figcaption>Figure 8 — Observatoire : vue d'ensemble en direct (source réelle ; compteurs à zéro sans participation).</figcaption></figure></div>
+    <p><b>Feedbacks et XAI.</b> Chaque recommandation affiche les signaux qui ont réellement pesé (contribution =
+    poids × z-score) et le terme causal (0). L'estimation par type est présentée comme « association observée, non validée ».
+    Pour la variante A, seule la popularité est citée, puisque c'est le seul signal utilisé.</p>
+    <p><b>Logs et monitoring.</b>
+    <ul><li>Chaque requête, exposition et interaction est journalisée (JSONL et base).</li>
+    <li>Latence par point d'accès agrégée sur tous les workers.</li>
+    <li>Dérive (PSI, KS) entre fenêtre de référence et fenêtre courante.</li>
+    <li>ETL planifié, porté par un seul worker grâce à un verrou.</li></ul></p>
+    <p><b>Tests automatisés.</b> 30 tests réussis, 0 en échec, à la
+    génération de ce rapport. Ils couvrent l'API, la confidentialité, la parité du modèle avec le notebook, la latence,
+    l'ETL et sa validation, le temps réel, l'A/B et l'équité.</p></section><section><h2><span class="n">7</span>Terrain M2 SIE : collecte, A/B test et équité</h2>
+    <h3>7.1 Protocole de collecte (Loi 09-08)</h3>
+    <ul><li><b>Consentement</b> explicite et versionné avant tout traitement, et finalité unique.</li>
+    <li><b>Pseudonymisation</b> HMAC : l'alias est généré et aucun nom ni courriel n'est collecté. Les mots de passe sont hachés
+    (PBKDF2).</li>
+    <li><b>Minimisation et droits</b> : cohorte TN/TA, préférences, et interactions (ouvertures, durée, notes 1–5, utile / pas
+    utile, complétions, quiz). Droits d'accès, d'export et d'effacement immédiat.</li>
+    <li><b>Séparation stricte</b> : les agents simulés portent <span class="mono">is_synthetic = 1</span> et sont exclus de
+    toute statistique réelle.</li>
+    <li><b>Affectation A/B</b> déterministe par HMAC du pseudonyme. A = popularité récente (W = 7 j), meilleure baseline hors
+    ligne ; B = hybride + MMR.</li>
+    <li><b>Vérité en ligne</b> : consultations postérieures à l'exposition sur 7 jours, avec une pertinence graduée.</li></ul>
+    <p><b>Pourquoi un A/B et pas un bandit.</b> Allocation fixe 50/50 retenue plutôt qu&#x27;un bandit : avec 20 à 30 étudiants, une allocation adaptative déséquilibrerait les bras et biaiserait l&#x27;estimation de l&#x27;effet ; l&#x27;objectif du terrain est de MESURER l&#x27;effet, pas de maximiser les clics pendant la collecte.</p>
+    <div class="box"><b>Aucun résultat terrain à ce jour.</b> La base de la plateforme ne contient aucune inscription réelle
+        (is_synthetic = 0) au moment de la génération. Conformément à notre engagement, aucune statistique de participation n'est
+        estimée ni simulée ici. Relancer <span class="mono">python scripts/build_report.py --db data/organic.db</span> après la
+        collecte remplit automatiquement cette section : effectifs, A/B, équité et réentraînement.</div>
+        <p class="small">0 agent(s) simulé(s) existent dans la base pour tester la chaîne. Ils sont exclus de tout chiffre de ce rapport.</p>
+    <figure><img src="figures/ui_ab_simule.jpg" style="width:64%"><figcaption>Figure 9 — Vue A/B de l'Observatoire sur DONNÉES SIMULÉES (agents synthétiques) : test de la chaîne d'analyse (Holm, IC bootstrap, effet minimal détectable, effet par cohorte). Ces chiffres ne sont pas des résultats.</figcaption></figure>
+    </section><section><h2><span class="n">8</span>Ré-entraînement validé et suivi temps réel (S4.1, S4.3)</h2>
+    <p><b>Ce qui est réappris.</b> Les composantes apprises du moteur retenu, et elles seules : popularité du cours, popularité
+    récente (W = 7 j), seuils du piège du clic (P75 des clics par utilisateur, P95 par ressource). Les hyperparamètres validés
+    hors ligne restent figés (poids, λ, h, η), pour ne pas sur-ajuster sur 20 à 30 étudiants ni contaminer l'A/B test. Chaque
+    cycle ETL suit la chaîne extraction → transformation → chargement dans l'entrepôt → réapprentissage → <b>validation</b>
+    → publication d'une version traçable et réversible.</p>
+    <div class="box green"><b>Validation avant promotion (règle fixée d'avance).</b>
+    <ul><li><b>Backtest temporel</b> : on apprend sur les données antérieures à J − 3 et on évalue le Top-10 hybride sur les
+    consultations postérieures.</li>
+    <li><b>Vérité</b> : seules les consultations <i>spontanées</i> (catalogue) sont prises en compte. Celles issues d'une
+    recommandation dépendent de la version qui les a affichées, ce qui crée un biais d'exposition.</li>
+    <li><b>Comparaison</b> du candidat avec la version active et avec v0 (sans apprentissage), par IC bootstrap de Δ nDCG@10 par étudiant.</li>
+    <li><b>Décision</b> : la version est rejetée si l'IC est entièrement négatif (la version rejetée est conservée, non activée,
+    et peut être activée manuellement de façon tracée). Elle est signalée « promue sans validation » si moins de 5 étudiants
+    sont évaluables.</li></ul></div>
+    <p>Lors de nos essais sur agents simulés, la première version du protocole, qui prenait toutes les consultations comme
+    vérité, favorisait systématiquement la version en place : les agents ne consultaient que ce qu'elle leur montrait. C'est
+    la boucle de rétroaction classique des recommandeurs. Ce constat a motivé la restriction aux consultations spontanées.</p>
+    <p class="small">Aucun cycle de réentraînement sur cette base à la date du rapport.</p>
+    <p><b>Tableau de bord temps réel.</b>
+    <ul><li>Un « pouls » interroge toutes les 4 s une empreinte des données : dernier événement, dernière exposition, cycles ETL,
+    inscrits, version et λ.</li>
+    <li>La section affichée se recharge dès que l'empreinte change. La vue d'ensemble, le journal et le monitoring de l'API ont
+    en plus leur propre rafraîchissement (5 à 10 s).</li>
+    <li>λ et la version active sont propagés à tous les workers en moins d'une seconde.</li></ul></p>
+    <figure><img src="figures/ui_etl_simule.jpg" style="width:60%"><figcaption>Figure 10 — ETL et versions avec validation par backtest (DONNÉES SIMULÉES, démonstration de la chaîne).</figcaption></figure></section><section class="flow"><h2><span class="n">9</span>Limites, éthique et perspectives</h2>
+    <ul><li><b>Transfert de domaine</b> : OULAD (Open University, anglais, 2013–2014) diffère du M2 SIE (catalogue réduit et
+    trilingue). Les résultats hors ligne ne préjugent pas des résultats terrain, qui sont rapportés séparément.</li>
+    <li><b>Puissance statistique</b> : avec 20 à 30 étudiants, seuls de grands effets sont détectables. Nous rapportons
+    l'effet minimal détectable et les IC plutôt que des conclusions binaires.</li>
+    <li><b>Causalité</b> : rien n'est démontré hors ligne (contrôle négatif). Il faut une expérience randomisée
+    d'exposition ou d'encouragement, pré-enregistrée, avant toute activation de η.</li>
+    <li><b>Biais d'exposition</b> : la politique est déterministe et aucune propension n'est journalisée. L'évaluation
+    contrefactuelle (IPS) demande donc d'introduire une exploration randomisée, avec un consentement adapté.</li>
+    <li><b>Simulation</b> : les agents servent à tester la chaîne. Leurs comportements sont simplifiés et ne sont jamais
+    interprétés comme des résultats.</li>
+    <li><b>Éthique</b> : le système ne note ni ne classe les étudiants. Il n'affirme jamais qu'une ressource « garantit la
+    réussite », et l'étudiant peut effacer ses données à tout moment.</li></ul>
+    <p><b>Perspectives.</b>
+    <ul><li>Exploration randomisée journalisée (IPS / doubly robust) sur le terrain.</li>
+    <li>Réglage de λ par cohorte, si l'équité TN/TA l'exige.</li>
+    <li>Enrichissement du profil d'onboarding.</li>
+    <li>Reproduction de l'étude sur une seconde promotion.</li></ul></p></section><section class="page"><h2><span class="n">Annexe A</span>Carte du modèle</h2><table class=""><thead><tr><th class="">Rubrique</th><th class="">Contenu</th></tr></thead><tbody><tr><td class=""><b>Nom et version</b></td><td class="">Hybride Piste 5 — oulad_t150_v1 (hors ligne) ; servi en ligne sous m2sie_vN (composantes réapprises, hyperparamètres figés)</td></tr><tr><td class=""><b>Auteurs</b></td><td class="">Outmane HOUMRI, Wissal JELTI — M2 SIE, ENS Meknès</td></tr><tr><td class=""><b>Type</b></td><td class="">Hybride Weighted + Switching + Cascade + MMR ; poids (NCF, CBF, POP) = (0.0, 0.25, 0.75), λ = 0.7, h = 14 j, W = 7 j, η = 0.0</td></tr><tr><td class=""><b>Usage prévu</b></td><td class="">Recommander 10 ressources non encore consultées, comme aide à la navigation pédagogique d&#x27;étudiants consentants</td></tr><tr><td class=""><b>Hors périmètre</b></td><td class="">Évaluer, noter ou classer un étudiant ; prédire la réussite ; affirmer qu&#x27;une ressource cause la réussite</td></tr><tr><td class=""><b>Données d&#x27;entraînement</b></td><td class="">OULAD (32 593 inscriptions, 10 655 280 clics) ; en ligne : interactions M2 SIE consenties et pseudonymisées</td></tr><tr><td class=""><b>Évaluation</b></td><td class="">Test 2014J, T = 150, 1 500 inscriptions : nDCG@10 0.3490, HR@10 0.9773, ILD 0.8565, Coverage 0.2623</td></tr><tr><td class=""><b>Causalité</b></td><td class="">PSM, IPW et T-Learner implémentés ; CAUSAL_VALID = False (contrôle négatif +0.335) ⇒ η = 0 ; aucun effet causal revendiqué</td></tr><tr><td class=""><b>Équité</b></td><td class="">Pas d&#x27;écart d&#x27;equal opportunity significatif après Holm (genre, handicap, études, IMD, âge) ; écart de longue traîne lié à l&#x27;âge, aussi présent sous popularité brute ; en ligne : TN/TA avec IC et test de permutation</td></tr><tr><td class=""><b>Débiaisage</b></td><td class="">Piège du clic (w = 1), plafonnement P95, z-scores sur les candidats non vus, MMR ; pas de correction IPS (aucune propension journalisée)</td></tr><tr><td class=""><b>Performance de service</b></td><td class="">P95 /recommend aller-retour 23.1 ms sous 16 connexions (objectif &lt; 100 ms)</td></tr><tr><td class=""><b>Mise à jour</b></td><td class="">ETL planifié ; une version est publiée seulement si le backtest temporel ne la rejette pas ; activation et retour arrière tracés</td></tr><tr><td class=""><b>Données terrain</b></td><td class="">0 participant(s) réel(s) à la génération ; données simulées toujours séparées (is_synthetic = 1)</td></tr><tr><td class=""><b>Limites</b></td><td class="">Transfert de domaine OULAD vers M2 SIE ; faible puissance statistique terrain ; aucune identification causale</td></tr><tr><td class=""><b>Éthique et légal</b></td><td class="">Loi 09-08 : consentement versionné, pseudonymisation HMAC, minimisation, effacement immédiat ; XAI fondée sur les signaux réellement utilisés</td></tr></tbody></table></section><section class="flow"><h2><span class="n">Annexe B</span>Reproductibilité</h2>
+    <p>Toutes les commandes partent de la racine du projet.</p>
+    <table><tbody>
+    <tr><td>Valider OULAD</td><td class="mono">python ml/validate_oulad.py --oulad-dir data/oulad</td></tr>
+    <tr><td>Exécuter le notebook (35 cellules de code, 72 au total) et exporter</td><td class="mono">python ml/build_artifacts.py --oulad-dir data/oulad</td></tr>
+    <tr><td>Résumé enrichi (sources tracées)</td><td class="mono">python ml/enrich_summary.py</td></tr>
+    <tr><td>Tests automatisés</td><td class="mono">python -m pytest -q</td></tr>
+    <tr><td>Test de charge</td><td class="mono">python scripts/load_test.py --admin-password … --concurrency 16 --report artifacts/measurements/load_test_c16.json</td></tr>
+    <tr><td>Ce rapport et la carte du modèle</td><td class="mono">python scripts/build_report.py --db data/organic.db</td></tr></tbody></table>
+    <p class="small">Dernière exécution du notebook : 2026-12-19T22:19:01 (278.6 s).
+    Versions : numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, sklearn 1.10.0. Empreinte du résumé original :
+    <span class="mono">bbe3b2935122be07…</span></p></section></body></html>

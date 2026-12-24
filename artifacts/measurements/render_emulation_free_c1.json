@@ -1,0 +1,28 @@
+{
+  "base": "http://127.0.0.1:10000",
+  "requests": 400,
+  "concurrency": 1,
+  "duration_s": 19.8,
+  "throughput_rps": 20.2,
+  "errors": 0,
+  "roundtrip_ms": {
+    "mean": 49.09,
+    "p50": 10.17,
+    "p95": 96.66,
+    "p99": 98.82,
+    "max": 99.84
+  },
+  "server_ms": {
+    "mean": 28.7,
+    "p95": 93.14
+  },
+  "uncached": {
+    "n": 28,
+    "p95_ms": 99.69
+  },
+  "target_ms": 100,
+  "synthetic_agents_created": true,
+  "verdict": "PASS",
+  "environment": "Émulation locale de Render : image Dockerfile.render, 1 worker, quota CPU Docker 0,1 vCPU (plan Free), 512 Mo. Ce n'est PAS une mesure sur Render : à refaire sur le lien public.",
+  "synthetic_agents_note": "Requêtes servies à des agents simulés (is_synthetic=1) dans un conteneur jetable ; aucune donnée réelle."
+}

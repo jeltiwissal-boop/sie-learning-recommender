@@ -1,0 +1,1088 @@
+{
+ "catalog_version": "m2sie_catalog_v1",
+ "course": "M2 SIE — Systèmes de Recommandation pour l'Éducation & Blockchain",
+ "themes": {
+  "fondements": "Fondements & signaux",
+  "collaboratif": "Filtrage collaboratif",
+  "hybride": "Contenu & hybridation",
+  "profond": "Modèles profonds",
+  "causal": "Causalité & XAI",
+  "evaluation": "Évaluation & équité",
+  "ethique": "Éthique & Loi 09-08",
+  "production": "Production & MLOps",
+  "blockchain": "Blockchain"
+ },
+ "resources": [
+  {
+   "id": 900001,
+   "theme": "fondements",
+   "activity_type": "oucontent",
+   "format": "Cours",
+   "lang": "fr",
+   "week": 1,
+   "duration_min": 25,
+   "level": "débutant",
+   "title": "Système de recommandation — vue d'ensemble",
+   "description": "Définitions, familles de systèmes, paradoxe du choix et enjeux éducatifs.",
+   "url": "https://fr.wikipedia.org/wiki/Syst%C3%A8me_de_recommandation",
+   "content": null,
+   "quiz": null,
+   "source": "Wikipédia (FR)"
+  },
+  {
+   "id": 900002,
+   "theme": "fondements",
+   "activity_type": "oucontent",
+   "format": "Cours",
+   "lang": "ar",
+   "week": 1,
+   "duration_min": 20,
+   "level": "débutant",
+   "title": "نظام التوصية — مدخل",
+   "description": "Présentation en arabe des systèmes de recommandation et de leurs usages.",
+   "url": "https://ar.wikipedia.org/wiki/%D9%86%D8%B8%D8%A7%D9%85_%D8%AA%D9%88%D8%B5%D9%8A%D8%A9",
+   "content": null,
+   "quiz": null,
+   "source": "Wikipédia (AR)"
+  },
+  {
+   "id": 900003,
+   "theme": "fondements",
+   "activity_type": "url",
+   "format": "Cours en ligne",
+   "lang": "en",
+   "week": 1,
+   "duration_min": 60,
+   "level": "débutant",
+   "title": "Google — Recommendation Systems course",
+   "description": "Cours court : génération de candidats, scoring, re-ranking, embeddings.",
+   "url": "https://developers.google.com/machine-learning/recommendation",
+   "content": null,
+   "quiz": null,
+   "source": "Google for Developers"
+  },
+  {
+   "id": 900004,
+   "theme": "fondements",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 2,
+   "duration_min": 8,
+   "level": "intermédiaire",
+   "title": "Fiche — Le piège du clic",
+   "description": "Pourquoi la répétition de clics peut signaler la difficulté plutôt que l'intérêt, et comment le corriger.",
+   "url": null,
+   "content": "Un clic n'est pas une préférence. Dans un LMS, un étudiant qui revient dix fois sur le même support peut simplement **bloquer** sur une notion.\n\nDans notre notebook (section 5), une inscription est repérée en *clics sans progression* si son cumul de clics dépasse le 75ᵉ centile de son cours **et** que sa moyenne aux devoirs reste sous 55/100.\n\nPour ces inscriptions, une ressource consultée sur plusieurs jours reçoit le poids minimal w = 1. Sinon, le poids de confiance est w = 1 + ln(1 + min(clics, P95)).\n\nSur OULAD (T = 150), 347 inscriptions (1,2 %) déclenchent ce critère ; la correction améliore le nDCG@10 de +0,0011 (p Holm < 0,001).\n\nSur cette plateforme, la même règle s'applique en ligne : les mini-quiz jouent le rôle des devoirs.",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900005,
+   "theme": "fondements",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 2,
+   "duration_min": 6,
+   "level": "débutant",
+   "title": "Mini-quiz — Signaux implicites & explicites",
+   "description": "Quatre questions pour vérifier les notions du chapitre 1.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "Lequel de ces signaux est explicite ?",
+     "options": [
+      "Le temps passé sur une page",
+      "Une note de 1 à 5 étoiles",
+      "Le nombre de clics",
+      "L'ordre de navigation"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Le « piège du clic » désigne :",
+     "options": [
+      "Un clic publicitaire frauduleux",
+      "Des clics répétés qui traduisent une difficulté plutôt qu'un intérêt",
+      "Un bug d'enregistrement",
+      "Un clic sur une ressource déjà notée"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Le démarrage à froid utilisateur se traite d'abord par :",
+     "options": [
+      "Un questionnaire d'onboarding",
+      "Une SVD plus profonde",
+      "L'augmentation de K",
+      "La suppression des items rares"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Dans OULAD, la sparsité intra-cours médiane vaut environ :",
+     "options": [
+      "12 %",
+      "50 %",
+      "76 %",
+      "99,9 %"
+     ],
+     "answer": 2
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900006,
+   "theme": "collaboratif",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 3,
+   "duration_min": 45,
+   "level": "intermédiaire",
+   "title": "Koren, Bell & Volinsky — Matrix Factorization Techniques for Recommender Systems",
+   "description": "Article de référence (IEEE Computer, 2009) issu du Netflix Prize.",
+   "url": "https://doi.org/10.1109/MC.2009.263",
+   "content": null,
+   "quiz": null,
+   "source": "IEEE Computer"
+  },
+  {
+   "id": 900007,
+   "theme": "collaboratif",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 3,
+   "duration_min": 40,
+   "level": "avancé",
+   "title": "Cremonesi, Koren & Turrin — Performance of Recommender Algorithms on Top-N Tasks",
+   "description": "L'article qui introduit PureSVD, baseline de notre notebook.",
+   "url": "https://doi.org/10.1145/1864708.1864721",
+   "content": null,
+   "quiz": null,
+   "source": "ACM RecSys 2010"
+  },
+  {
+   "id": 900008,
+   "theme": "collaboratif",
+   "activity_type": "oucontent",
+   "format": "Cours",
+   "lang": "fr",
+   "week": 3,
+   "duration_min": 20,
+   "level": "débutant",
+   "title": "Filtrage collaboratif",
+   "description": "Principes user-based / item-based, limites et sparsité.",
+   "url": "https://fr.wikipedia.org/wiki/Filtrage_collaboratif",
+   "content": null,
+   "quiz": null,
+   "source": "Wikipédia (FR)"
+  },
+  {
+   "id": 900009,
+   "theme": "collaboratif",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 4,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "Surprise — bibliothèque Python de filtrage collaboratif",
+   "description": "SVD, KNN, validation croisée : prise en main pratique.",
+   "url": "https://surprise.readthedocs.io/",
+   "content": null,
+   "quiz": null,
+   "source": "Surprise"
+  },
+  {
+   "id": 900010,
+   "theme": "collaboratif",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 4,
+   "duration_min": 7,
+   "level": "intermédiaire",
+   "title": "Fiche — PureSVD en trois lignes",
+   "description": "Factoriser la matrice implicite par cours et projeter le profil.",
+   "url": null,
+   "content": "PureSVD (Cremonesi et al., 2010) traite la matrice d'utilité comme une matrice dense de zéros et calcule une SVD tronquée.\n\nScore d'un utilisateur : r · V_kᵀ · V_k, où r est sa ligne de poids implicites et V_k les k premiers vecteurs singuliers droits.\n\nDans le notebook, la SVD est calculée **par cours** (les ressources d'OULAD sont cloisonnées par présentation). Le meilleur rang en validation est k = 4 (nDCG@10 = 0,168).\n\nSur le test 2014J, PureSVD atteint nDCG@10 = 0,180 : bien au-dessus de la popularité globale (0,108), mais loin de la popularité récente (0,364) qui capte le rythme hebdomadaire du cours.",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900011,
+   "theme": "collaboratif",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 4,
+   "duration_min": 6,
+   "level": "intermédiaire",
+   "title": "Mini-quiz — Filtrage collaboratif",
+   "description": "Testez vos connaissances sur l'item-based et la factorisation.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "PureSVD factorise :",
+     "options": [
+      "Une matrice de notes centrée",
+      "La matrice implicite avec zéros pour les items non vus",
+      "Le graphe des prérequis",
+      "Les vecteurs TF-IDF"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "La similarité item-item la plus courante est :",
+     "options": [
+      "La distance de Hamming",
+      "Le cosinus",
+      "L'entropie croisée",
+      "Le PSI"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Quel problème touche le plus le CF pur ?",
+     "options": [
+      "Le cold-start item",
+      "La latence réseau",
+      "Le multilinguisme",
+      "Le surapprentissage du TF-IDF"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Augmenter k dans une SVD tronquée :",
+     "options": [
+      "Réduit toujours l'erreur de test",
+      "Peut sur-ajuster sur des données éparses",
+      "Supprime le cold-start",
+      "N'a aucun effet"
+     ],
+     "answer": 1
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900012,
+   "theme": "hybride",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 5,
+   "duration_min": 15,
+   "level": "débutant",
+   "title": "scikit-learn — TfidfVectorizer",
+   "description": "La brique TF-IDF utilisée par notre filtrage par contenu.",
+   "url": "https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html",
+   "content": null,
+   "quiz": null,
+   "source": "scikit-learn"
+  },
+  {
+   "id": 900013,
+   "theme": "hybride",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 5,
+   "duration_min": 40,
+   "level": "intermédiaire",
+   "title": "Burke — Hybrid Recommender Systems: Survey and Experiments",
+   "description": "La taxonomie Weighted / Switching / Cascade / Feature Combination.",
+   "url": "https://doi.org/10.1023/A:1021240730564",
+   "content": null,
+   "quiz": null,
+   "source": "User Modeling and User-Adapted Interaction, 2002"
+  },
+  {
+   "id": 900014,
+   "theme": "hybride",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 6,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "Carbonell & Goldstein — The Use of MMR for Reordering Documents",
+   "description": "L'article fondateur de la Maximal Marginal Relevance.",
+   "url": "https://doi.org/10.1145/290941.291025",
+   "content": null,
+   "quiz": null,
+   "source": "ACM SIGIR 1998"
+  },
+  {
+   "id": 900015,
+   "theme": "hybride",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 6,
+   "duration_min": 9,
+   "level": "intermédiaire",
+   "title": "Fiche — Notre hybride en quatre patrons",
+   "description": "Comment Weighted, Switching, Cascade et MMR s'articulent dans le moteur servi.",
+   "url": null,
+   "content": "**Weighted.** La pertinence est une moyenne pondérée de scores centrés-réduits sur les candidats non vus : rel = (w_NCF·z_NCF + w_CBF·z_CBF + w_POP·z_POP) / Σ poids actifs. Les poids validés sont (0 ; 0,25 ; 0,75).\n\n**Switching.** Sans historique, le profil CBF bascule sur le profil d'onboarding ; le terme NCF est retiré pour les ressources *cold*.\n\n**Cascade.** Les 100 meilleurs candidats passent au re-ranking (terme causal, désactivé η = 0, puis MMR).\n\n**MMR.** i* = argmax [λ·s(i) − (1−λ)·max sim(i, j)], avec λ = 0,7 : sur le test, l'ILD passe de 0,741 à 0,857 pour −0,023 de nDCG@10.",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900016,
+   "theme": "hybride",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 6,
+   "duration_min": 6,
+   "level": "intermédiaire",
+   "title": "Mini-quiz — Hybridation & MMR",
+   "description": "Quatre questions sur les patrons d'hybridation.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "Basculer vers un autre modèle selon la situation (cold-start) correspond au patron :",
+     "options": [
+      "Weighted",
+      "Switching",
+      "Feature Combination",
+      "Cascade"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Avec λ = 1, MMR revient à :",
+     "options": [
+      "Un tri aléatoire",
+      "Un tri par pertinence pure",
+      "Maximiser la diversité",
+      "Exclure les items populaires"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Diminuer λ a pour effet attendu :",
+     "options": [
+      "Moins de diversité",
+      "Plus de diversité intra-liste",
+      "Une latence nulle",
+      "Plus de nDCG à coup sûr"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Le re-ranking sur un top-100 relève du patron :",
+     "options": [
+      "Cascade",
+      "Weighted",
+      "Switching",
+      "Mixed"
+     ],
+     "answer": 0
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900017,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 7,
+   "duration_min": 45,
+   "level": "avancé",
+   "title": "He et al. — Neural Collaborative Filtering (NeuMF)",
+   "description": "Le modèle NCF implémenté en NumPy dans le notebook.",
+   "url": "https://arxiv.org/abs/1708.05031",
+   "content": null,
+   "quiz": null,
+   "source": "WWW 2017 / arXiv"
+  },
+  {
+   "id": 900018,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 7,
+   "duration_min": 45,
+   "level": "avancé",
+   "title": "Kang & McAuley — Self-Attentive Sequential Recommendation (SASRec)",
+   "description": "Transformer causal pour les parcours séquentiels.",
+   "url": "https://arxiv.org/abs/1808.09781",
+   "content": null,
+   "quiz": null,
+   "source": "ICDM 2018 / arXiv"
+  },
+  {
+   "id": 900019,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 7,
+   "duration_min": 45,
+   "level": "avancé",
+   "title": "Sun et al. — BERT4Rec",
+   "description": "Transformer bidirectionnel masqué pour la recommandation séquentielle.",
+   "url": "https://arxiv.org/abs/1904.06690",
+   "content": null,
+   "quiz": null,
+   "source": "CIKM 2019 / arXiv"
+  },
+  {
+   "id": 900020,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 8,
+   "duration_min": 40,
+   "level": "avancé",
+   "title": "Covington et al. — Deep Neural Networks for YouTube Recommendations",
+   "description": "Architecture deux étages : génération de candidats et ranking.",
+   "url": "https://doi.org/10.1145/2959100.2959190",
+   "content": null,
+   "quiz": null,
+   "source": "ACM RecSys 2016"
+  },
+  {
+   "id": 900021,
+   "theme": "profond",
+   "activity_type": "url",
+   "format": "Dépôt de code",
+   "lang": "en",
+   "week": 8,
+   "duration_min": 30,
+   "level": "avancé",
+   "title": "FAISS — recherche vectorielle à grande échelle",
+   "description": "Bibliothèque d'index ANN pour les architectures Two-Tower.",
+   "url": "https://github.com/facebookresearch/faiss",
+   "content": null,
+   "quiz": null,
+   "source": "Meta AI Research"
+  },
+  {
+   "id": 900022,
+   "theme": "profond",
+   "activity_type": "url",
+   "format": "Dépôt de code",
+   "lang": "en",
+   "week": 8,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "Microsoft Recommenders",
+   "description": "Implémentations de référence et notebooks de bonnes pratiques.",
+   "url": "https://github.com/recommenders-team/recommenders",
+   "content": null,
+   "quiz": null,
+   "source": "Recommenders (Linux Foundation)"
+  },
+  {
+   "id": 900023,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 9,
+   "duration_min": 40,
+   "level": "avancé",
+   "title": "A Survey on Large Language Models for Recommendation",
+   "description": "Panorama des recommandeurs fondés sur les LLM.",
+   "url": "https://arxiv.org/abs/2305.19860",
+   "content": null,
+   "quiz": null,
+   "source": "arXiv 2023"
+  },
+  {
+   "id": 900024,
+   "theme": "profond",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 9,
+   "duration_min": 40,
+   "level": "avancé",
+   "title": "McMahan et al. — Communication-Efficient Learning from Decentralized Data",
+   "description": "L'article fondateur du Federated Learning (FedAvg).",
+   "url": "https://arxiv.org/abs/1602.05629",
+   "content": null,
+   "quiz": null,
+   "source": "AISTATS 2017 / arXiv"
+  },
+  {
+   "id": 900025,
+   "theme": "causal",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 9,
+   "duration_min": 45,
+   "level": "avancé",
+   "title": "Schnabel et al. — Recommendations as Treatments",
+   "description": "Débiaisage par IPS : la recommandation vue comme un traitement.",
+   "url": "https://arxiv.org/abs/1602.05352",
+   "content": null,
+   "quiz": null,
+   "source": "ICML 2016 / arXiv"
+  },
+  {
+   "id": 900026,
+   "theme": "causal",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 9,
+   "duration_min": 40,
+   "level": "avancé",
+   "title": "Austin — An Introduction to Propensity Score Methods",
+   "description": "Référence méthodologique du PSM et du caliper 0,2σ.",
+   "url": "https://doi.org/10.1080/00273171.2011.568786",
+   "content": null,
+   "quiz": null,
+   "source": "Multivariate Behavioral Research, 2011"
+  },
+  {
+   "id": 900027,
+   "theme": "causal",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 10,
+   "duration_min": 25,
+   "level": "avancé",
+   "title": "VanderWeele & Ding — Sensitivity Analysis: the E-value",
+   "description": "Quantifier la force d'un confondant caché.",
+   "url": "https://doi.org/10.7326/M16-2607",
+   "content": null,
+   "quiz": null,
+   "source": "Annals of Internal Medicine, 2017"
+  },
+  {
+   "id": 900028,
+   "theme": "causal",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 10,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "DoWhy — inférence causale en Python",
+   "description": "Modéliser, identifier, estimer et réfuter un effet causal.",
+   "url": "https://www.pywhy.org/dowhy/",
+   "content": null,
+   "quiz": null,
+   "source": "PyWhy"
+  },
+  {
+   "id": 900029,
+   "theme": "causal",
+   "activity_type": "url",
+   "format": "Livre en ligne",
+   "lang": "en",
+   "week": 10,
+   "duration_min": 60,
+   "level": "intermédiaire",
+   "title": "Molnar — Interpretable Machine Learning",
+   "description": "Le manuel de référence de l'explicabilité.",
+   "url": "https://christophm.github.io/interpretable-ml-book/",
+   "content": null,
+   "quiz": null,
+   "source": "C. Molnar"
+  },
+  {
+   "id": 900030,
+   "theme": "causal",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 10,
+   "duration_min": 10,
+   "level": "avancé",
+   "title": "Fiche — Pourquoi notre composante causale est désactivée",
+   "description": "Le contrôle négatif « homepage » expliqué pas à pas.",
+   "url": null,
+   "content": "Le PSM intra-cours estime des « effets » de +14 à +26 points de réussite pour la simple consultation d'un type de ressource entre J60 et J90.\n\nTest décisif : appliquer exactement le même design à la **visite de la page d'accueil**, acte de navigation sans contenu pédagogique. Résultat : ATT = +0,335 [+0,323 ; +0,346] — supérieur à tous les contenus.\n\nConclusion : un facteur latent (motivation, engagement) n'est pas capté par les 22 covariables. Les E-values (1,78 à 2,62) confirment qu'un confondant modéré suffit.\n\nRègle fixée à l'avance : la composante causale reste à η = 0. Les estimations sont affichées comme **associations observées, non validées** dans la vue enseignant.",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900031,
+   "theme": "causal",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 10,
+   "duration_min": 6,
+   "level": "avancé",
+   "title": "Mini-quiz — Causalité observationnelle",
+   "description": "Quatre questions sur PSM, contrôle négatif et E-value.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "Un contrôle négatif significatif indique :",
+     "options": [
+      "Un effet causal robuste",
+      "Un biais de confusion résiduel probable",
+      "Un échantillon trop grand",
+      "Une erreur de code"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Le caliper du PSM sert à :",
+     "options": [
+      "Limiter les appariements trop éloignés",
+      "Accélérer l'entraînement",
+      "Supprimer les témoins",
+      "Normaliser les poids IPW"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Un |SMD| après appariement < 0,10 signifie :",
+     "options": [
+      "Un bon équilibre des covariables",
+      "Un effet nul",
+      "Un caliper trop large",
+      "Une propension parfaite"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Une E-value élevée signifie que l'effet est :",
+     "options": [
+      "Fragile",
+      "Robuste à un confondant modéré",
+      "Nécessairement causal",
+      "Non significatif"
+     ],
+     "answer": 1
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900032,
+   "theme": "evaluation",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 11,
+   "duration_min": 8,
+   "level": "intermédiaire",
+   "title": "Fiche — nDCG@K pas à pas",
+   "description": "La formule du cours, un exemple chiffré et les pièges.",
+   "url": null,
+   "content": "DCG@K = Σᵢ (2^relᵢ − 1) / log₂(i + 1) et nDCG@K = DCG@K / IDCG@K.\n\nExemple : liste de 3 ressources de pertinences (3, 0, 2). DCG = 7/1 + 0 + 3/2 = 8,5. Ordre idéal (3, 2, 0) : IDCG = 7 + 3/1,585 = 8,89. nDCG@3 = 0,956.\n\nDans le notebook, la pertinence graduée vaut 1, 2 ou 3 selon l'intensité de consultation future (1, ≥ 3 ou ≥ 10 clics).\n\nSur cette plateforme, la pertinence en ligne vaut 1 (ouverture), 2 (terminée ou jugée utile) ou 3 (note ≥ 4).",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900033,
+   "theme": "evaluation",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 11,
+   "duration_min": 40,
+   "level": "intermédiaire",
+   "title": "Herlocker et al. — Evaluating Collaborative Filtering Recommender Systems",
+   "description": "Article de référence sur les métriques et protocoles d'évaluation.",
+   "url": "https://doi.org/10.1145/963770.963772",
+   "content": null,
+   "quiz": null,
+   "source": "ACM TOIS, 2004"
+  },
+  {
+   "id": 900034,
+   "theme": "evaluation",
+   "activity_type": "url",
+   "format": "Livre en ligne",
+   "lang": "en",
+   "week": 11,
+   "duration_min": 60,
+   "level": "avancé",
+   "title": "Barocas, Hardt & Narayanan — Fairness and Machine Learning",
+   "description": "Statistical parity, equal opportunity et leurs limites.",
+   "url": "https://fairmlbook.org/",
+   "content": null,
+   "quiz": null,
+   "source": "fairmlbook.org"
+  },
+  {
+   "id": 900035,
+   "theme": "evaluation",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 11,
+   "duration_min": 6,
+   "level": "intermédiaire",
+   "title": "Mini-quiz — Métriques de classement",
+   "description": "Precision, Recall, nDCG, MRR, ILD.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "Le MRR récompense :",
+     "options": [
+      "Le rang du premier élément pertinent",
+      "Le nombre total de pertinents",
+      "La diversité",
+      "La couverture"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "L'ILD mesure :",
+     "options": [
+      "La nouveauté",
+      "La dissimilarité moyenne entre les items d'une même liste",
+      "La latence",
+      "Le rappel"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "HR@10 = 0,977 signifie :",
+     "options": [
+      "97,7 % des listes contiennent au moins un item pertinent",
+      "97,7 % des items sont pertinents",
+      "Une précision de 0,977",
+      "Un nDCG de 0,977"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Un split temporel strict sert à :",
+     "options": [
+      "Éviter la fuite d'information future",
+      "Accélérer l'entraînement",
+      "Équilibrer les classes",
+      "Augmenter le nDCG"
+     ],
+     "answer": 0
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900036,
+   "theme": "ethique",
+   "activity_type": "url",
+   "format": "Site institutionnel",
+   "lang": "fr",
+   "week": 12,
+   "duration_min": 20,
+   "level": "débutant",
+   "title": "CNDP — Commission nationale de contrôle de la protection des données (Maroc)",
+   "description": "Autorité marocaine chargée de l'application de la Loi 09-08.",
+   "url": "https://www.cndp.ma/",
+   "content": null,
+   "quiz": null,
+   "source": "CNDP"
+  },
+  {
+   "id": 900037,
+   "theme": "ethique",
+   "activity_type": "subpage",
+   "format": "Fiche de synthèse",
+   "lang": "fr",
+   "week": 12,
+   "duration_min": 8,
+   "level": "débutant",
+   "title": "Fiche — La Loi 09-08 sur cette plateforme",
+   "description": "Consentement, pseudonymisation, minimisation et effacement, concrètement.",
+   "url": null,
+   "content": "**Consentement éclairé.** Aucun compte n'est créé sans consentement explicite, horodaté (UTC) et versionné.\n\n**Pseudonymisation.** Ton identifiant de connexion n'est jamais stocké : seule son empreinte HMAC-SHA256 salée (stu_…) l'est.\n\n**Minimisation.** Sont collectés : cohorte (TN/TA), préférences d'onboarding, ressources consultées, durée, notes, quiz. Jamais : nom, CNE/Apogée, e-mail en clair, adresse IP.\n\n**Droits.** Depuis « Mes données », tu peux exporter tes données, réinitialiser ton historique ou supprimer ton compte : l'effacement est immédiat et en cascade, et le cache de recommandations est invalidé.",
+   "quiz": null,
+   "source": null
+  },
+  {
+   "id": 900038,
+   "theme": "ethique",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 12,
+   "duration_min": 5,
+   "level": "débutant",
+   "title": "Mini-quiz — Données personnelles & Loi 09-08",
+   "description": "Quatre questions sur les droits des personnes concernées.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "La pseudonymisation HMAC salée empêche surtout :",
+     "options": [
+      "La ré-identification par dictionnaire",
+      "Toute analyse statistique",
+      "Le chiffrement des données",
+      "Le consentement"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Le principe de minimisation impose de :",
+     "options": [
+      "Collecter le strict nécessaire à la finalité",
+      "Collecter tout ce qui est disponible",
+      "Supprimer les logs techniques",
+      "Publier les données"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Au Maroc, l'autorité de contrôle est :",
+     "options": [
+      "La CNIL",
+      "La CNDP",
+      "L'ANRT",
+      "Bank Al-Maghrib"
+     ],
+     "answer": 1
+    },
+    {
+     "q": "Le retrait du consentement doit entraîner :",
+     "options": [
+      "L'arrêt du traitement et l'effacement possible",
+      "Une simple notification",
+      "Rien",
+      "Une anonymisation partielle uniquement"
+     ],
+     "answer": 0
+    }
+   ],
+   "source": null
+  },
+  {
+   "id": 900039,
+   "theme": "production",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 12,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "FastAPI — documentation officielle",
+   "description": "Le framework de l'API REST de cette plateforme.",
+   "url": "https://fastapi.tiangolo.com/",
+   "content": null,
+   "quiz": null,
+   "source": "FastAPI"
+  },
+  {
+   "id": 900040,
+   "theme": "production",
+   "activity_type": "url",
+   "format": "Guide",
+   "lang": "en",
+   "week": 12,
+   "duration_min": 40,
+   "level": "intermédiaire",
+   "title": "Google — Rules of Machine Learning",
+   "description": "43 règles d'ingénierie ML en production.",
+   "url": "https://developers.google.com/machine-learning/guides/rules-of-ml",
+   "content": null,
+   "quiz": null,
+   "source": "Google for Developers"
+  },
+  {
+   "id": 900041,
+   "theme": "production",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 12,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "MLflow — suivi d'expériences et registre de modèles",
+   "description": "Versionner, tracer et servir les modèles.",
+   "url": "https://mlflow.org/docs/latest/index.html",
+   "content": null,
+   "quiz": null,
+   "source": "MLflow"
+  },
+  {
+   "id": 900042,
+   "theme": "production",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 12,
+   "duration_min": 25,
+   "level": "intermédiaire",
+   "title": "Evidently — monitoring de dérive",
+   "description": "Data drift, concept drift et tests de qualité des données.",
+   "url": "https://docs.evidentlyai.com/",
+   "content": null,
+   "quiz": null,
+   "source": "Evidently AI"
+  },
+  {
+   "id": 900043,
+   "theme": "production",
+   "activity_type": "resource",
+   "format": "Article scientifique",
+   "lang": "en",
+   "week": 12,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "Kuzilek, Hlosta & Zdrahal — Open University Learning Analytics Dataset",
+   "description": "Le jeu de données public OULAD utilisé pour notre benchmark hors ligne.",
+   "url": "https://www.nature.com/articles/sdata2017171",
+   "content": null,
+   "quiz": null,
+   "source": "Scientific Data, 2017"
+  },
+  {
+   "id": 900044,
+   "theme": "blockchain",
+   "activity_type": "resource",
+   "format": "Article fondateur",
+   "lang": "en",
+   "week": 1,
+   "duration_min": 30,
+   "level": "intermédiaire",
+   "title": "Nakamoto — Bitcoin: A Peer-to-Peer Electronic Cash System",
+   "description": "Le livre blanc de 2008.",
+   "url": "https://bitcoin.org/bitcoin.pdf",
+   "content": null,
+   "quiz": null,
+   "source": "bitcoin.org"
+  },
+  {
+   "id": 900045,
+   "theme": "blockchain",
+   "activity_type": "oucontent",
+   "format": "Cours",
+   "lang": "fr",
+   "week": 1,
+   "duration_min": 20,
+   "level": "débutant",
+   "title": "Blockchain — principes",
+   "description": "Registre distribué, consensus, preuve de travail.",
+   "url": "https://fr.wikipedia.org/wiki/Blockchain",
+   "content": null,
+   "quiz": null,
+   "source": "Wikipédia (FR)"
+  },
+  {
+   "id": 900046,
+   "theme": "blockchain",
+   "activity_type": "oucontent",
+   "format": "Cours",
+   "lang": "ar",
+   "week": 1,
+   "duration_min": 20,
+   "level": "débutant",
+   "title": "سلسلة الكتل — مقدمة",
+   "description": "Introduction en arabe à la technologie blockchain.",
+   "url": "https://ar.wikipedia.org/wiki/%D8%B3%D9%84%D8%B3%D9%84%D8%A9_%D8%A7%D9%84%D9%83%D8%AA%D9%84",
+   "content": null,
+   "quiz": null,
+   "source": "Wikipédia (AR)"
+  },
+  {
+   "id": 900047,
+   "theme": "blockchain",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 2,
+   "duration_min": 45,
+   "level": "intermédiaire",
+   "title": "Ethereum — developer documentation",
+   "description": "Contrats intelligents, EVM et écosystème.",
+   "url": "https://ethereum.org/en/developers/docs/",
+   "content": null,
+   "quiz": null,
+   "source": "ethereum.org"
+  },
+  {
+   "id": 900048,
+   "theme": "blockchain",
+   "activity_type": "url",
+   "format": "Documentation",
+   "lang": "en",
+   "week": 3,
+   "duration_min": 45,
+   "level": "avancé",
+   "title": "Hyperledger Fabric — documentation",
+   "description": "Blockchain permissionnée pour les usages institutionnels (diplômes, attestations).",
+   "url": "https://hyperledger-fabric.readthedocs.io/",
+   "content": null,
+   "quiz": null,
+   "source": "Hyperledger Foundation"
+  },
+  {
+   "id": 900049,
+   "theme": "blockchain",
+   "activity_type": "quiz",
+   "format": "Mini-quiz",
+   "lang": "fr",
+   "week": 3,
+   "duration_min": 6,
+   "level": "débutant",
+   "title": "Mini-quiz — Blockchain",
+   "description": "Quatre questions de base sur les registres distribués.",
+   "url": null,
+   "content": null,
+   "quiz": [
+    {
+     "q": "La preuve de travail sert à :",
+     "options": [
+      "Atteindre un consensus en rendant la falsification coûteuse",
+      "Chiffrer les transactions",
+      "Compresser les blocs",
+      "Identifier les utilisateurs"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Une blockchain permissionnée :",
+     "options": [
+      "Restreint les participants autorisés",
+      "Est forcément publique",
+      "N'a pas de consensus",
+      "Ne stocke pas de transactions"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Chaque bloc contient notamment :",
+     "options": [
+      "Le hash du bloc précédent",
+      "Le mot de passe du mineur",
+      "L'adresse IP des nœuds",
+      "Une copie de tous les portefeuilles"
+     ],
+     "answer": 0
+    },
+    {
+     "q": "Un smart contract est :",
+     "options": [
+      "Un programme exécuté sur la blockchain",
+      "Un contrat papier numérisé",
+      "Un portefeuille",
+      "Un algorithme de minage"
+     ],
+     "answer": 0
+    }
+   ],
+   "source": null
+  }
+ ]
+}

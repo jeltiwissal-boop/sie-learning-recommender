@@ -1,0 +1,17 @@
+.git
+.env
+**/__pycache__
+**/*.pyc
+.pytest_cache
+data/organic.db*
+data/.secret_key
+data/.hmac_salt
+data/.admin_password
+data/.etl_scheduler.lock
+data/oulad/*.csv
+logs/*
+artifacts/live/*
+ml/_run
+*.zip
+data/oulad/_source
+data/oulad/_reconstructed

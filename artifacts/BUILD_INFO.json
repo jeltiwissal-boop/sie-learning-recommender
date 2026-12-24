@@ -1,0 +1,23 @@
+{
+  "built_at": "2026-12-19T22:19:01",
+  "duration_s": 278.6,
+  "notebook": "Mini_Projet_Recommendation_Final.ipynb",
+  "oulad_dir": "/home/user/organic-intelligence/data/oulad",
+  "files": [
+    "causal_estimates.csv",
+    "config.json",
+    "covariates_2014J.csv",
+    "implicit_weights.npz",
+    "item_tfidf.npy",
+    "items.csv",
+    "last_day.npz",
+    "loi_09_08_cadrage.json",
+    "ncf_params.npz",
+    "offline_summary.json",
+    "pop_course.npy",
+    "pop_recent.npy",
+    "recommender.py",
+    "registrations.csv"
+  ],
+  "provenance": "artefacts produits par l'exécution intégrale du notebook sur OULAD"
+}

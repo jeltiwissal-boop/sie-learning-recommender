@@ -1,0 +1,21 @@
+# docker compose up --build   →   http://localhost:8000
+services:
+  organic:
+    build: .
+    image: organic-intelligence:latest
+    container_name: organic-intelligence
+    env_file: .env            # copier .env.example en .env et renseigner SECRET_KEY, RECSYS_HMAC_SALT, ADMIN_PASSWORD
+    ports:
+      - "8000:8000"
+    volumes:
+      - organic-data:/app/data              # base SQLite (OLTP + entrepôt), persistante
+      - organic-logs:/app/logs              # journaux JSON horodatés
+      - organic-models:/app/artifacts/live  # versions du modèle produites par l'ETL
+      # Artefacts OULAD régénérés par ml/build_artifacts.py (facultatif, lecture seule) :
+      # - ./artifacts:/app/artifacts:ro
+    restart: unless-stopped
+
+volumes:
+  organic-data:
+  organic-logs:
+  organic-models:

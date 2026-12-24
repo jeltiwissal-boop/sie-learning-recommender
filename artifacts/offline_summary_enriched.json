@@ -1,0 +1,1858 @@
+{
+ "loi_09_08_cadrage": {
+  "loi": "Loi marocaine n° 09-08 (protection des données à caractère personnel)",
+  "policy_version": "1.0",
+  "finalite": "Recommandation pédagogique personnalisée et évaluation académique M2 SIE (TN/TA)",
+  "duree_conservation": "Durée du module M2 SIE (suppression/archivage anonymisé après soutenance)",
+  "donnees_collectees_minimales": [
+   "pseudo_id (HMAC-SHA256 salé)",
+   "cohort (TN|TA)",
+   "code_module",
+   "preferred_types",
+   "preferred_lang",
+   "consent_given",
+   "consent_timestamp_utc",
+   "id_site",
+   "event_type",
+   "rating",
+   "time_spent_sec",
+   "quiz_score"
+  ],
+  "donnees_exclues_interdites": [
+   "nom_complet",
+   "email_nominatif",
+   "cne_apogee",
+   "adresse_ip_brute",
+   "attributs_sensibles_en_entree_modele (gender, disability, imd_band, age_band)"
+  ],
+  "droits_garantis": [
+   "Consentement éclairé préalable et bloquant",
+   "Pseudonymisation cryptographique HMAC-SHA256 salée",
+   "Réinitialisation et droit à l'effacement en cascade"
+  ]
+ },
+ "latency_inprocess_ms": {
+  "avec historique": {
+   "mean_ms": 0.45,
+   "p95_ms": 0.934,
+   "max_ms": 1.164
+  },
+  "cold-start": {
+   "mean_ms": 0.729,
+   "p95_ms": 0.873,
+   "max_ms": 2.419
+  }
+ },
+ "drift_reference": [
+  {
+   "Indicateur": "Feature drift : log(1+clics J<=60)",
+   "PSI": 0.008866901764283983,
+   "KS stat": 0.022502903506179894,
+   "p-value KS": 0.0011288871024644135,
+   "Statut": "stable"
+  },
+  {
+   "Indicateur": "Feature drift : jours actifs J<=60",
+   "PSI": 0.008985315763714991,
+   "KS stat": 0.031508610106224744,
+   "p-value KS": 8.61651217177842e-07,
+   "Statut": "stable"
+  },
+  {
+   "Indicateur": "Feature drift : note moyenne J<=60",
+   "PSI": 0.07091998203030457,
+   "KS stat": 0.0758509589834011,
+   "p-value KS": 2.5276715056274268e-37,
+   "Statut": "stable"
+  },
+  {
+   "Indicateur": "Data drift : crédits étudiés",
+   "PSI": 0.005222013112884768,
+   "KS stat": 0.017705892496044595,
+   "p-value KS": 0.019451907278336383,
+   "Statut": "stable"
+  },
+  {
+   "Indicateur": "Data drift : niveau d'études",
+   "PSI": 0.005145960189902965,
+   "KS stat": 0.02979823702285317,
+   "p-value KS": 4.048867055079462e-06,
+   "Statut": "stable"
+  }
+ ],
+ "mmr_sensitivity_test": [
+  {
+   "λ": 0.3,
+   "nDCG@10": 0.2802672990699307,
+   "HR@10": 0.9433333333333334,
+   "ILD": 0.9588500458399455,
+   "Coverage": 0.3191616766467066,
+   "Novelty": 2.6618459785364896
+  },
+  {
+   "λ": 0.5,
+   "nDCG@10": 0.311232924954243,
+   "HR@10": 0.9713333333333334,
+   "ILD": 0.9275873027642568,
+   "Coverage": 0.3065868263473054,
+   "Novelty": 2.407965723213384
+  },
+  {
+   "λ": 0.7,
+   "nDCG@10": 0.3490030858970052,
+   "HR@10": 0.9773333333333334,
+   "ILD": 0.856545449813207,
+   "Coverage": 0.2622754491017964,
+   "Novelty": 2.249597442516137
+  },
+  {
+   "λ": 0.85,
+   "nDCG@10": 0.3667624625470921,
+   "HR@10": 0.9753333333333334,
+   "ILD": 0.7930117722153663,
+   "Coverage": 0.2407185628742515,
+   "Novelty": 2.289040955979827
+  },
+  {
+   "λ": 1.0,
+   "nDCG@10": 0.3721484595707844,
+   "HR@10": 0.9746666666666667,
+   "ILD": 0.74066925350825,
+   "Coverage": 0.23532934131736527,
+   "Novelty": 2.4033207544204287
+  }
+ ],
+ "provenance": "Sorties de l'exécution réelle de Mini_Projet_Recommendation_Final.ipynb sur OULAD complet (test 2014J, T = 150, 1 500 inscriptions). Résultats HORS LIGNE — jamais mélangés aux données terrain.",
+ "eda": {
+  "n_registrations": 32593,
+  "n_students": 28785,
+  "n_items": 6364,
+  "n_pairs": 1960496,
+  "sparsity_global": 0.9892986671084689,
+  "sparsity_course_median": 0.7600770248835069,
+  "gini": 0.9029597194020347,
+  "top10_clicks_share": 0.8664655023334243,
+  "n_events": 10655280
+ },
+ "protocol": {
+  "eval_cohort": "2014J",
+  "causal_cohorts": [
+   "2013B",
+   "2013J",
+   "2014B"
+  ],
+  "T_val": 90,
+  "T_test": 150,
+  "T_cov": 60,
+  "n_val": 1000,
+  "n_test": 1500,
+  "K": 10,
+  "seed": 42
+ },
+ "tuning": {
+  "pop_recent": {
+   "7": 0.34207727109382674,
+   "14": 0.3397544420922386,
+   "30": 0.28983713599690547,
+   "60": 0.19725812225132738
+  },
+  "puresvd": {
+   "2": 0.15237047887715166,
+   "4": 0.1676728842753568,
+   "8": 0.162980571778901,
+   "16": 0.14863698783764517,
+   "32": 0.12009994671495046,
+   "64": 0.07751117595673974
+  },
+  "cbf": {
+   "inf": 0.06240274139467569,
+   "30": 0.08202199167979413,
+   "14": 0.09292880980637494,
+   "7": 0.08734807213329018
+  },
+  "ncf_val_ndcg": [
+   0.1173208990934674,
+   0.11721859639153394,
+   0.12645133476060666,
+   0.13095347673781876,
+   0.12487564741716176,
+   0.1249368468322301
+  ],
+  "best": {
+   "W": 7,
+   "k_svd": 4,
+   "h_cbf": 14,
+   "ncf_epochs": 4
+  },
+  "weights_best": [
+   0.0,
+   0.25,
+   0.75
+  ],
+  "weights_ndcg_val": 0.3447654759242736,
+  "weights_grid": [
+   {
+    "w_NCF": 0.0,
+    "w_CBF": 0.25,
+    "w_POP": 0.75,
+    "nDCG@10": 0.3447654759242736,
+    "HR@10": 0.929,
+    "ILD": 0.680528674479574
+   },
+   {
+    "w_NCF": 0.0,
+    "w_CBF": 0.0,
+    "w_POP": 1.0,
+    "nDCG@10": 0.34207727109382674,
+    "HR@10": 0.933,
+    "ILD": 0.7119761360287666
+   },
+   {
+    "w_NCF": 0.25,
+    "w_CBF": 0.0,
+    "w_POP": 0.75,
+    "nDCG@10": 0.31358149894503257,
+    "HR@10": 0.941,
+    "ILD": 0.7735147748589516
+   },
+   {
+    "w_NCF": 0.25,
+    "w_CBF": 0.25,
+    "w_POP": 0.5,
+    "nDCG@10": 0.27255852518198315,
+    "HR@10": 0.918,
+    "ILD": 0.7287429477274417
+   },
+   {
+    "w_NCF": 0.0,
+    "w_CBF": 0.5,
+    "w_POP": 0.5,
+    "nDCG@10": 0.2648120642420329,
+    "HR@10": 0.891,
+    "ILD": 0.577373622212559
+   },
+   {
+    "w_NCF": 0.5,
+    "w_CBF": 0.0,
+    "w_POP": 0.5,
+    "nDCG@10": 0.2226261722402841,
+    "HR@10": 0.886,
+    "ILD": 0.7985733375549317
+   },
+   {
+    "w_NCF": 0.25,
+    "w_CBF": 0.5,
+    "w_POP": 0.25,
+    "nDCG@10": 0.1897386787824475,
+    "HR@10": 0.843,
+    "ILD": 0.615034489184618
+   },
+   {
+    "w_NCF": 0.5,
+    "w_CBF": 0.25,
+    "w_POP": 0.25,
+    "nDCG@10": 0.17937895318782685,
+    "HR@10": 0.85,
+    "ILD": 0.759118153333664
+   },
+   {
+    "w_NCF": 0.75,
+    "w_CBF": 0.0,
+    "w_POP": 0.25,
+    "nDCG@10": 0.16700370508369744,
+    "HR@10": 0.843,
+    "ILD": 0.7980141457915306
+   },
+   {
+    "w_NCF": 0.0,
+    "w_CBF": 0.75,
+    "w_POP": 0.25,
+    "nDCG@10": 0.15286628863178156,
+    "HR@10": 0.71,
+    "ILD": 0.41059550807252526
+   },
+   {
+    "w_NCF": 0.75,
+    "w_CBF": 0.25,
+    "w_POP": 0.0,
+    "nDCG@10": 0.1432683265510787,
+    "HR@10": 0.811,
+    "ILD": 0.7570246980339289
+   },
+   {
+    "w_NCF": 0.5,
+    "w_CBF": 0.5,
+    "w_POP": 0.0,
+    "nDCG@10": 0.1428077606513135,
+    "HR@10": 0.786,
+    "ILD": 0.6645549472421408
+   },
+   {
+    "w_NCF": 1.0,
+    "w_CBF": 0.0,
+    "w_POP": 0.0,
+    "nDCG@10": 0.13095347673781876,
+    "HR@10": 0.8,
+    "ILD": 0.7909990733265877
+   },
+   {
+    "w_NCF": 0.25,
+    "w_CBF": 0.75,
+    "w_POP": 0.0,
+    "nDCG@10": 0.11744756879425512,
+    "HR@10": 0.689,
+    "ILD": 0.44619848269969226
+   },
+   {
+    "w_NCF": 0.0,
+    "w_CBF": 1.0,
+    "w_POP": 0.0,
+    "nDCG@10": 0.09292880980637494,
+    "HR@10": 0.59,
+    "ILD": 0.32238343253731727
+   }
+  ]
+ },
+ "test_results": [
+  {
+   "Modèle": "Popularité du cours",
+   "Prec@10": 0.1786666666666667,
+   "Recall@10": 0.10332028116170568,
+   "nDCG@10": 0.10764490003302579,
+   "HR@10": 0.7386666666666667,
+   "MRR": 0.34348465608465606,
+   "ILD": 0.7782522464791933,
+   "Coverage": 0.38922155688622756,
+   "Novelty": 1.1175955916971148,
+   "PopW-nDCG@10": 0.02530173082812783,
+   "nDCG IC95": "[0.1012 ; 0.1139]",
+   "HR IC95": "[0.716 ; 0.760]"
+  },
+  {
+   "Modèle": "Popularité récente (W=7)",
+   "Prec@10": 0.3933333333333333,
+   "Recall@10": 0.23794687545003781,
+   "nDCG@10": 0.3635593945711472,
+   "HR@10": 0.972,
+   "MRR": 0.731765343915344,
+   "ILD": 0.7902354927062988,
+   "Coverage": 0.21676646706586827,
+   "Novelty": 2.295220691292916,
+   "PopW-nDCG@10": 0.1098032040168417,
+   "nDCG IC95": "[0.3530 ; 0.3742]",
+   "HR IC95": "[0.963 ; 0.980]"
+  },
+  {
+   "Modèle": "PureSVD (k=4)",
+   "Prec@10": 0.2240666666666667,
+   "Recall@10": 0.12813245849850924,
+   "nDCG@10": 0.17957160941715594,
+   "HR@10": 0.8233333333333334,
+   "MRR": 0.46337222222222224,
+   "ILD": 0.8055077325105667,
+   "Coverage": 0.42574850299401196,
+   "Novelty": 1.3009840915005568,
+   "PopW-nDCG@10": 0.043055154619345504,
+   "nDCG IC95": "[0.1713 ; 0.1879]",
+   "HR IC95": "[0.803 ; 0.842]"
+  },
+  {
+   "Modèle": "CBF TF-IDF (h=14)",
+   "Prec@10": 0.16373333333333334,
+   "Recall@10": 0.09760577780919423,
+   "nDCG@10": 0.1451801651505736,
+   "HR@10": 0.6593333333333333,
+   "MRR": 0.37380925925925923,
+   "ILD": 0.4229924073716005,
+   "Coverage": 0.4784431137724551,
+   "Novelty": 4.263421170270028,
+   "PopW-nDCG@10": 0.07159087189454186,
+   "nDCG IC95": "[0.1358 ; 0.1550]",
+   "HR IC95": "[0.635 ; 0.683]"
+  },
+  {
+   "Modèle": "NCF (NeuMF)",
+   "Prec@10": 0.18766666666666668,
+   "Recall@10": 0.11290643188449163,
+   "nDCG@10": 0.118779279211885,
+   "HR@10": 0.7966666666666666,
+   "MRR": 0.3779801587301588,
+   "ILD": 0.8212859701315562,
+   "Coverage": 0.5634730538922156,
+   "Novelty": 1.527608185757981,
+   "PopW-nDCG@10": 0.03005749078541774,
+   "nDCG IC95": "[0.1129 ; 0.1251]",
+   "HR IC95": "[0.776 ; 0.817]"
+  },
+  {
+   "Modèle": "Hybride sans MMR (λ=1)",
+   "Prec@10": 0.41659999999999997,
+   "Recall@10": 0.2500769408044791,
+   "nDCG@10": 0.3721484595707844,
+   "HR@10": 0.9746666666666667,
+   "MRR": 0.710524074074074,
+   "ILD": 0.74066925350825,
+   "Coverage": 0.23532934131736527,
+   "Novelty": 2.4033207544204287,
+   "PopW-nDCG@10": 0.11615166807784719,
+   "nDCG IC95": "[0.3617 ; 0.3825]",
+   "HR IC95": "[0.967 ; 0.982]"
+  },
+  {
+   "Modèle": "Hybride final (λ=0.7)",
+   "Prec@10": 0.38766666666666666,
+   "Recall@10": 0.23216203949367129,
+   "nDCG@10": 0.3490030858970052,
+   "HR@10": 0.9773333333333334,
+   "MRR": 0.713881746031746,
+   "ILD": 0.856545449813207,
+   "Coverage": 0.2622754491017964,
+   "Novelty": 2.249597442516137,
+   "PopW-nDCG@10": 0.10564523065666141,
+   "nDCG IC95": "[0.3399 ; 0.3583]",
+   "HR IC95": "[0.970 ; 0.985]"
+  }
+ ],
+ "paired_tests": [
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "Popularité du cours",
+   "delta": 0.2413581858639794,
+   "IC95": "[+0.2327 ; +0.2504]",
+   "p_wilcoxon": 2.7853623242270213e-220,
+   "p_holm": 2.7853623242270215e-219,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "Popularité récente (W=7)",
+   "delta": -0.01455630867414211,
+   "IC95": "[-0.0203 ; -0.0087]",
+   "p_wilcoxon": 1.0953554848409276e-05,
+   "p_holm": 2.1907109696818553e-05,
+   "conclusion": "A moins bon"
+  },
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "PureSVD (k=4)",
+   "delta": 0.1694314764798493,
+   "IC95": "[+0.1609 ; +0.1784]",
+   "p_wilcoxon": 9.276460657448307e-176,
+   "p_holm": 4.6382303287241535e-175,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "CBF TF-IDF (h=14)",
+   "delta": 0.20382292074643155,
+   "IC95": "[+0.1922 ; +0.2156]",
+   "p_wilcoxon": 2.4391098179769673e-152,
+   "p_holm": 9.75643927190787e-152,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "NCF (NeuMF)",
+   "delta": 0.23022380668512024,
+   "IC95": "[+0.2209 ; +0.2399]",
+   "p_wilcoxon": 4.0191506346809615e-209,
+   "p_holm": 3.215320507744769e-208,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride final (λ=0.7)",
+   "B": "Hybride sans MMR (λ=1)",
+   "delta": -0.023145373673779234,
+   "IC95": "[-0.0275 ; -0.0186]",
+   "p_wilcoxon": 1.4754517092740333e-19,
+   "p_holm": 4.4263551278221e-19,
+   "conclusion": "A moins bon"
+  },
+  {
+   "A": "Hybride sans MMR (λ=1)",
+   "B": "Popularité du cours",
+   "delta": 0.2645035595377586,
+   "IC95": "[+0.2549 ; +0.2743]",
+   "p_wilcoxon": 2.3275466538416683e-223,
+   "p_holm": 2.560301319225835e-222,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride sans MMR (λ=1)",
+   "B": "Popularité récente (W=7)",
+   "delta": 0.008589064999637118,
+   "IC95": "[+0.0026 ; +0.0146]",
+   "p_wilcoxon": 1.2803370553027731e-05,
+   "p_holm": 2.1907109696818553e-05,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride sans MMR (λ=1)",
+   "B": "PureSVD (k=4)",
+   "delta": 0.19257685015362852,
+   "IC95": "[+0.1828 ; +0.2024]",
+   "p_wilcoxon": 3.533276323629719e-180,
+   "p_holm": 2.1199657941778314e-179,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride sans MMR (λ=1)",
+   "B": "CBF TF-IDF (h=14)",
+   "delta": 0.22696829442021083,
+   "IC95": "[+0.2157 ; +0.2385]",
+   "p_wilcoxon": 1.7801588293722868e-180,
+   "p_holm": 1.2461111805606008e-179,
+   "conclusion": "A meilleur"
+  },
+  {
+   "A": "Hybride sans MMR (λ=1)",
+   "B": "NCF (NeuMF)",
+   "delta": 0.2533691803588995,
+   "IC95": "[+0.2429 ; +0.2637]",
+   "p_wilcoxon": 3.3311073438546985e-212,
+   "p_holm": 2.9979966094692286e-211,
+   "conclusion": "A meilleur"
+  }
+ ],
+ "ablation": [
+  {
+   "Variante": "Hybride final",
+   "poids": "(0.00, 0.25, 0.75)",
+   "nDCG@10": 0.3490030858970052,
+   "HR@10": 0.9773333333333334,
+   "ILD": 0.856545449813207,
+   "Coverage": 0.2622754491017964,
+   "comparee_a": "—",
+   "delta": null,
+   "IC95": null,
+   "p": null,
+   "p_holm": null
+  },
+  {
+   "Variante": "− MMR (λ = 1)",
+   "poids": "(0.00, 0.25, 0.75)",
+   "nDCG@10": 0.3721484595707844,
+   "HR@10": 0.9746666666666667,
+   "ILD": 0.74066925350825,
+   "Coverage": 0.23532934131736527,
+   "comparee_a": "Hybride final",
+   "delta": 0.023145373673779234,
+   "IC95": "[+0.0186 ; +0.0275]",
+   "p": 1.4754517092740333e-19,
+   "p_holm": 5.901806837096133e-19
+  },
+  {
+   "Variante": "+ NCF (w_NCF = 0,25)",
+   "poids": "(0.25, 0.19, 0.56)",
+   "nDCG@10": 0.29438516385753466,
+   "HR@10": 0.966,
+   "ILD": 0.8848550909757614,
+   "Coverage": 0.4155688622754491,
+   "comparee_a": "Hybride final",
+   "delta": -0.054617922039470516,
+   "IC95": "[-0.0603 ; -0.0489]",
+   "p": 7.601330958804059e-79,
+   "p_holm": 4.560798575282435e-78
+  },
+  {
+   "Variante": "− CBF",
+   "poids": "(0.00, 0.00, 1.00)",
+   "nDCG@10": 0.34420918317165583,
+   "HR@10": 0.9713333333333334,
+   "ILD": 0.8772668842474619,
+   "Coverage": 0.2341317365269461,
+   "comparee_a": "Hybride final",
+   "delta": -0.004793902725349355,
+   "IC95": "[-0.0102 ; +0.0004]",
+   "p": 0.0017253450369403313,
+   "p_holm": 0.0034506900738806626
+  },
+  {
+   "Variante": "− popularité récente",
+   "poids": "(0.00, 1.00, 0.00)",
+   "nDCG@10": 0.1567747041036586,
+   "HR@10": 0.74,
+   "ILD": 0.5563427526243031,
+   "Coverage": 0.5107784431137724,
+   "comparee_a": "Hybride final",
+   "delta": -0.1922283817933466,
+   "IC95": "[-0.2031 ; -0.1819]",
+   "p": 2.57159665260265e-155,
+   "p_holm": 1.8001176568218552e-154
+  },
+  {
+   "Variante": "− correction du piège du clic",
+   "poids": "(0.00, 0.25, 0.75)",
+   "nDCG@10": 0.3479020539498825,
+   "HR@10": 0.9773333333333334,
+   "ILD": 0.8567446262041728,
+   "Coverage": 0.2616766467065868,
+   "comparee_a": "Hybride final",
+   "delta": -0.0011010319471227025,
+   "IC95": "[-0.0018 ; -0.0005]",
+   "p": 0.0002001956811155794,
+   "p_holm": 0.0006005870433467382
+  },
+  {
+   "Variante": "+ composante causale (exploratoire)",
+   "poids": "(0.00, 0.25, 0.75)",
+   "nDCG@10": 0.3495580266756269,
+   "HR@10": 0.9746666666666667,
+   "ILD": 0.8360958795547485,
+   "Coverage": 0.3125748502994012,
+   "comparee_a": "Hybride final",
+   "delta": 0.0005549407786217285,
+   "IC95": "[-0.0046 ; +0.0057]",
+   "p": 0.03315563167488973,
+   "p_holm": 0.03315563167488973
+  },
+  {
+   "Variante": "+ NCF, − switching (NCF sur items cold)",
+   "poids": "(0.25, 0.19, 0.56)",
+   "nDCG@10": 0.29097453774552084,
+   "HR@10": 0.9633333333333334,
+   "ILD": 0.8850398385922114,
+   "Coverage": 0.4239520958083832,
+   "comparee_a": "+ NCF (w_NCF = 0,25)",
+   "delta": -0.0034106261120138122,
+   "IC95": "[-0.0044 ; -0.0025]",
+   "p": 4.743016743231589e-21,
+   "p_holm": 2.3715083716157945e-20
+  }
+ ],
+ "mmr_sensitivity_val": [
+  {
+   "λ": 0.3,
+   "nDCG@10": 0.274383937666109,
+   "HR@10": 0.928,
+   "ILD": 0.9412892879843712,
+   "Coverage": 0.29221556886227545,
+   "Novelty": 2.8219537264137724
+  },
+  {
+   "λ": 0.5,
+   "nDCG@10": 0.3159407623024512,
+   "HR@10": 0.946,
+   "ILD": 0.8997134533524513,
+   "Coverage": 0.2892215568862275,
+   "Novelty": 2.420404739108992
+  },
+  {
+   "λ": 0.7,
+   "nDCG@10": 0.3441884455835318,
+   "HR@10": 0.942,
+   "ILD": 0.8194759816527367,
+   "Coverage": 0.25449101796407186,
+   "Novelty": 2.2472132696254654
+  },
+  {
+   "λ": 0.85,
+   "nDCG@10": 0.35061854710105955,
+   "HR@10": 0.937,
+   "ILD": 0.7393112153559923,
+   "Coverage": 0.2347305389221557,
+   "Novelty": 2.2567313801136084
+  },
+  {
+   "λ": 1.0,
+   "nDCG@10": 0.3447654759242736,
+   "HR@10": 0.929,
+   "ILD": 0.680528674479574,
+   "Coverage": 0.2281437125748503,
+   "Novelty": 2.297216591173962
+  }
+ ],
+ "cold_start_user": [
+  {
+   "Modèle": "Popularité du cours",
+   "Prec@10": 0.0116,
+   "Recall@10": 0.007936465327986277,
+   "nDCG@10": 0.005821140892417817,
+   "HR@10": 0.09333333333333334,
+   "MRR": 0.016552380952380954,
+   "ILD": 0.7521994812091192,
+   "Coverage": 0.041916167664670656,
+   "Novelty": 0.22319940336978417,
+   "PopW-nDCG@10": 0.001224410280716041,
+   "nDCG IC95": "[0.0046 ; 0.0071]",
+   "HR IC95": "[0.079 ; 0.108]"
+  },
+  {
+   "Modèle": "Popularité récente (W=7)",
+   "Prec@10": 0.1252,
+   "Recall@10": 0.0855626534397162,
+   "nDCG@10": 0.10890475769666678,
+   "HR@10": 0.6333333333333333,
+   "MRR": 0.14732804232804234,
+   "ILD": 0.8222214527924856,
+   "Coverage": 0.041916167664670656,
+   "Novelty": 0.8094554792481858,
+   "PopW-nDCG@10": 0.0347110578048093,
+   "nDCG IC95": "[0.1027 ; 0.1151]",
+   "HR IC95": "[0.608 ; 0.658]"
+  },
+  {
+   "Modèle": "CBF (profil d'onboarding)",
+   "Prec@10": 0.040600000000000004,
+   "Recall@10": 0.02406746090225903,
+   "nDCG@10": 0.0159918990559742,
+   "HR@10": 0.30133333333333334,
+   "MRR": 0.07223835978835978,
+   "ILD": 0.08150830940405528,
+   "Coverage": 0.041916167664670656,
+   "Novelty": 2.764074166515431,
+   "PopW-nDCG@10": 0.003293243788998255,
+   "nDCG IC95": "[0.0141 ; 0.0181]",
+   "HR IC95": "[0.277 ; 0.323]"
+  },
+  {
+   "Modèle": "Hybride (switching cold-start)",
+   "Prec@10": 0.11346666666666666,
+   "Recall@10": 0.07575602364290518,
+   "nDCG@10": 0.09281322433490552,
+   "HR@10": 0.6106666666666667,
+   "MRR": 0.2125137566137566,
+   "ILD": 0.8783647966384888,
+   "Coverage": 0.041916167664670656,
+   "Novelty": 0.899706897170378,
+   "PopW-nDCG@10": 0.02863038985689382,
+   "nDCG IC95": "[0.0868 ; 0.0988]",
+   "HR IC95": "[0.585 ; 0.635]"
+  }
+ ],
+ "cold_start_item": [
+  {
+   "split": "test, T=150",
+   "Aléatoire": 0.34397570177995135,
+   "CBF TF-IDF": 0.5084223979664804,
+   "Hybride (switching)": 0.5116572357315078
+  },
+  {
+   "split": "validation, T=90",
+   "Aléatoire": 0.1423778401656329,
+   "CBF TF-IDF": 0.3374463679909488,
+   "Hybride (switching)": 0.34946026583958784
+  }
+ ],
+ "causal": {
+  "population": {
+   "cohorts": [
+    "2013B",
+    "2013J",
+    "2014B"
+   ],
+   "n_enrolled_J90": 17029,
+   "n_enrolled_J60": 17543,
+   "n_covariates": 22,
+   "covariate_window_days": 60,
+   "treatment_window": "]60, 90]"
+  },
+  "psm": [
+   {
+    "type": "oucontent",
+    "cours": 14,
+    "n": 15618,
+    "traités": 10112,
+    "témoins": 5506,
+    "auc_propension": 0.9306976537678113,
+    "pct_apparies": 0.9617286392405063,
+    "max_smd_avant": 1.7703283326921502,
+    "max_smd_apres": 0.1440426399390811,
+    "naif": 0.293681166862847,
+    "att": 0.25974293059125964,
+    "ic95": [
+     0.24719537275064268,
+     0.2715706940874036
+    ],
+    "att_ipw": 0.28827142497867564,
+    "ic95_ipw": [
+     0.23486854158909207,
+     0.3292282505945836
+    ],
+    "att_suivante": 0.28904884318766066,
+    "ic95_suivante": [
+     0.2773239074550129,
+     0.30067352185089974
+    ],
+    "evalue": 2.620007784128238,
+    "evalue_ic": 2.5201744094923866,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.299 [+0.287 ; +0.310]",
+    "j60_max_smd_apres": 0.114,
+    "tlearner_q5_q1": 0.24832904884318768,
+    "tlearner_q5_q1_ic95": "[+0.208 ; +0.285]",
+    "tlearner_auc_mu1": 0.7673875702596925,
+    "tlearner_auc_mu0": 0.8747481738111815,
+    "cate_ok": true
+   },
+   {
+    "type": "resource",
+    "cours": 15,
+    "n": 17029,
+    "traités": 8966,
+    "témoins": 8063,
+    "auc_propension": 0.8682893405597549,
+    "pct_apparies": 0.9855007807271916,
+    "max_smd_avant": 1.1976236229758659,
+    "max_smd_apres": 0.14107604864099263,
+    "naif": 0.2564667729694682,
+    "att": 0.21661385242191036,
+    "ic95": [
+     0.2038196016296967,
+     0.22928927116342238
+    ],
+    "att_ipw": 0.22266091686639256,
+    "ic95_ipw": [
+     0.1938985092908655,
+     0.2541224824188558
+    ],
+    "att_suivante": 0.219895880488909,
+    "ic95_suivante": [
+     0.20755715255771842,
+     0.23234495246717973
+    ],
+    "evalue": 2.250989651164971,
+    "evalue_ic": 2.1696139782694503,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.240 [+0.226 ; +0.252]",
+    "j60_max_smd_apres": 0.094,
+    "tlearner_q5_q1": 0.14552620055466356,
+    "tlearner_q5_q1_ic95": "[+0.105 ; +0.187]",
+    "tlearner_auc_mu1": 0.7683586459067717,
+    "tlearner_auc_mu0": 0.8584204577318224,
+    "cate_ok": true
+   },
+   {
+    "type": "subpage",
+    "cours": 15,
+    "n": 17029,
+    "traités": 11351,
+    "témoins": 5678,
+    "auc_propension": 0.8766706379537018,
+    "pct_apparies": 0.9443220861598097,
+    "max_smd_avant": 1.348687069156625,
+    "max_smd_apres": 0.21371011376441962,
+    "naif": 0.3089494623339928,
+    "att": 0.24759772366825264,
+    "ic95": [
+     0.23630702490904001,
+     0.25991230525235565
+    ],
+    "att_ipw": 0.24496206123425657,
+    "ic95_ipw": [
+     0.21330989604113276,
+     0.2792511111789511
+    ],
+    "att_suivante": 0.2736262711073794,
+    "ic95_suivante": [
+     0.2632661628883291,
+     0.2845414684205616
+    ],
+    "evalue": 2.5284105872513374,
+    "evalue_ic": 2.442306777273499,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.277 [+0.266 ; +0.289]",
+    "j60_max_smd_apres": 0.137,
+    "tlearner_q5_q1": 0.279384328358209,
+    "tlearner_q5_q1_ic95": "[+0.242 ; +0.314]",
+    "tlearner_auc_mu1": 0.7779541919775642,
+    "tlearner_auc_mu0": 0.8697929686267162,
+    "cate_ok": true
+   },
+   {
+    "type": "url",
+    "cours": 13,
+    "n": 15328,
+    "traités": 6311,
+    "témoins": 9017,
+    "auc_propension": 0.8379179615074868,
+    "pct_apparies": 0.9817778482015529,
+    "max_smd_avant": 1.1727323256815438,
+    "max_smd_apres": 0.07030342664569103,
+    "naif": 0.3011105258018328,
+    "att": 0.14364105874757907,
+    "ic95": [
+     0.12701743060038734,
+     0.16059151065203356
+    ],
+    "att_ipw": 0.14694823085268327,
+    "ic95_ipw": [
+     0.12719817509103742,
+     0.1688176362626409
+    ],
+    "att_suivante": 0.131375080697224,
+    "ic95_suivante": [
+     0.11765655261459006,
+     0.14510167850225952
+    ],
+    "evalue": 1.7755255345154095,
+    "evalue_ic": 1.697028887455171,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.161 [+0.144 ; +0.176]",
+    "j60_max_smd_apres": 0.061,
+    "tlearner_q5_q1": -0.033781145044130295,
+    "tlearner_q5_q1_ic95": "[-0.083 ; +0.019]",
+    "tlearner_auc_mu1": 0.7522358073978952,
+    "tlearner_auc_mu0": 0.8421843439781379,
+    "cate_ok": false
+   },
+   {
+    "type": "forumng",
+    "cours": 15,
+    "n": 17029,
+    "traités": 10127,
+    "témoins": 6902,
+    "auc_propension": 0.8888789424440009,
+    "pct_apparies": 0.9167571837661697,
+    "max_smd_avant": 1.5099848392039705,
+    "max_smd_apres": 0.17431910577610146,
+    "naif": 0.3573838990689011,
+    "att": 0.2033606204222318,
+    "ic95": [
+     0.18967578629900905,
+     0.21639379577768203
+    ],
+    "att_ipw": 0.22495627031016452,
+    "ic95_ipw": [
+     0.1968618263430904,
+     0.24851518072890028
+    ],
+    "att_suivante": 0.19011202068074107,
+    "ic95_suivante": [
+     0.17804017664799654,
+     0.20217847910383455
+    ],
+    "evalue": 2.143503275093958,
+    "evalue_ic": 2.062756365175555,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.266 [+0.253 ; +0.280]",
+    "j60_max_smd_apres": 0.189,
+    "tlearner_q5_q1": 0.06731287022078622,
+    "tlearner_q5_q1_ic95": "[+0.029 ; +0.112]",
+    "tlearner_auc_mu1": 0.7612906677976827,
+    "tlearner_auc_mu0": 0.8332181385244952,
+    "cate_ok": true
+   },
+   {
+    "type": "quiz",
+    "cours": 9,
+    "n": 11754,
+    "traités": 6726,
+    "témoins": 5028,
+    "auc_propension": 0.8603298187893855,
+    "pct_apparies": 0.9973238180196253,
+    "max_smd_avant": 0.8227291377534747,
+    "max_smd_apres": 0.1017003453459954,
+    "naif": 0.3566218294411244,
+    "att": 0.1915623136553369,
+    "ic95": [
+     0.17739266547406082,
+     0.20646988670244484
+    ],
+    "att_ipw": 0.1754232570692721,
+    "ic95_ipw": [
+     0.1396410524125565,
+     0.21069354969878
+    ],
+    "att_suivante": 0.2075134168157424,
+    "ic95_suivante": [
+     0.19275491949910556,
+     0.2210830351818724
+    ],
+    "evalue": 2.0411190191572395,
+    "evalue_ic": 1.9640405144744515,
+    "decision": "rejetée",
+    "j60_att_ic95": "+0.224 [+0.208 ; +0.238]",
+    "j60_max_smd_apres": 0.08,
+    "tlearner_q5_q1": -0.020119225037257826,
+    "tlearner_q5_q1_ic95": "[-0.063 ; +0.027]",
+    "tlearner_auc_mu1": 0.7402155252723409,
+    "tlearner_auc_mu0": 0.8215205284502687,
+    "cate_ok": false
+   }
+  ],
+  "negative_control": {
+   "type": "homepage",
+   "traités": 14318,
+   "témoins": 2711,
+   "pct_apparies": 0.7830004190529404,
+   "max_smd_apres": 0.21948682692352975,
+   "naif": 0.5424767837302966,
+   "att": 0.33493889929533494,
+   "ic95": [
+    0.32262733030059765,
+    0.34618009098207114
+   ],
+   "att_ipw": 0.40863899689012634,
+   "significatif": true
+  },
+  "criteria": [
+   {
+    "type": "oucontent",
+    "c1_smd_lt_0_10": false,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   },
+   {
+    "type": "resource",
+    "c1_smd_lt_0_10": false,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   },
+   {
+    "type": "subpage",
+    "c1_smd_lt_0_10": false,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   },
+   {
+    "type": "url",
+    "c1_smd_lt_0_10": true,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   },
+   {
+    "type": "forumng",
+    "c1_smd_lt_0_10": false,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   },
+   {
+    "type": "quiz",
+    "c1_smd_lt_0_10": false,
+    "c2_matched_ge_90pct": true,
+    "c3_ci_excludes_0": true,
+    "c4_negative_control_ns": false,
+    "valide": false
+   }
+  ],
+  "criteria_definition": [
+   "(1) max|SMD| après appariement < 0,10",
+   "(2) ≥ 90 % des traités appariés",
+   "(3) IC95 de l'ATT excluant 0",
+   "(4) contrôle négatif homepage NON significatif"
+  ],
+  "causal_valid": false,
+  "eta": 0.0,
+  "eta_exploratory": 0.5,
+  "sigma_c": 0.17091910001541463,
+  "eta_validation": [
+   {
+    "η": 0.0,
+    "nDCG@10": 0.3441884455835318,
+    "HR@10": 0.942,
+    "ILD": 0.8194759816527367
+   },
+   {
+    "η": 0.1,
+    "nDCG@10": 0.3446421817748875,
+    "HR@10": 0.945,
+    "ILD": 0.81246867826581
+   },
+   {
+    "η": 0.25,
+    "nDCG@10": 0.33843119748059597,
+    "HR@10": 0.943,
+    "ILD": 0.8019357524812222
+   },
+   {
+    "η": 0.5,
+    "nDCG@10": 0.32702802454513574,
+    "HR@10": 0.936,
+    "ILD": 0.7895632693767548
+   },
+   {
+    "η": 1.0,
+    "nDCG@10": 0.30521091174248605,
+    "HR@10": 0.925,
+    "ILD": 0.7758647305369377
+   }
+  ],
+  "exploratory_ablation": {
+   "nDCG@10": 0.3495580266756269,
+   "delta": 0.0005549407786217285,
+   "IC95": "[-0.0046 ; +0.0057]",
+   "p_holm": 0.03315563167488973,
+   "ILD": 0.8360958795547485,
+   "Coverage": 0.3125748502994012
+  },
+  "decision": "Aucune estimation ne satisfait les 4 critères -> la composante causale est DÉSACTIVÉE dans le moteur final (évaluée uniquement à titre exploratoire en section 10.2)."
+ },
+ "exposure_by_type": [
+  {
+   "type": "oucontent",
+   "Hybride final": 0.28213333333333335,
+   "Popularité récente": 0.2743333333333333,
+   "NCF": 0.3068666666666667
+  },
+  {
+   "type": "resource",
+   "Hybride final": 0.1986,
+   "Popularité récente": 0.21453333333333333,
+   "NCF": 0.2892
+  },
+  {
+   "type": "subpage",
+   "Hybride final": 0.19273333333333334,
+   "Popularité récente": 0.17673333333333333,
+   "NCF": 0.16853333333333334
+  },
+  {
+   "type": "quiz",
+   "Hybride final": 0.0962,
+   "Popularité récente": 0.0906,
+   "NCF": 0.0406
+  },
+  {
+   "type": "forumng",
+   "Hybride final": 0.0758,
+   "Popularité récente": 0.0678,
+   "NCF": 0.05146666666666667
+  },
+  {
+   "type": "url",
+   "Hybride final": 0.0364,
+   "Popularité récente": 0.028266666666666666,
+   "NCF": 0.07133333333333333
+  },
+  {
+   "type": "oucollaborate",
+   "Hybride final": 0.03133333333333333,
+   "Popularité récente": 0.031133333333333332,
+   "NCF": 0.022133333333333335
+  },
+  {
+   "type": "ouwiki",
+   "Hybride final": 0.028466666666666668,
+   "Popularité récente": 0.0386,
+   "NCF": 0.012933333333333333
+  },
+  {
+   "type": "questionnaire",
+   "Hybride final": 0.022533333333333332,
+   "Popularité récente": 0.048133333333333334,
+   "NCF": 0.0052
+  },
+  {
+   "type": "glossary",
+   "Hybride final": 0.014133333333333333,
+   "Popularité récente": 0.008,
+   "NCF": 0.014066666666666667
+  }
+ ],
+ "fairness": [
+  {
+   "attribut": "genre — F (636) / M (864)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.22106334479128464,
+   "B": 0.24033191198292803,
+   "ecart": -0.019268567191643382,
+   "IC95": "[-0.034 ; -0.004]",
+   "p": 0.40326510219109435,
+   "p_holm": 1.0
+  },
+  {
+   "attribut": "handicap — non (1373) / oui (127)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.23165144341436028,
+   "B": 0.2376821057684273,
+   "ecart": -0.006030662354067018,
+   "IC95": "[-0.041 ; +0.026]",
+   "p": 0.7403109929357585,
+   "p_holm": 1.0
+  },
+  {
+   "attribut": "niveau d'études — < A Level (523) / ≥ A Level (977)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.2378819506874611,
+   "B": 0.22910010136229758,
+   "ecart": 0.008781849325163515,
+   "IC95": "[-0.006 ; +0.024]",
+   "p": 0.06433511276056623,
+   "p_holm": 0.836356465887361
+  },
+  {
+   "attribut": "IMD — 0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.24651033402255532,
+   "B": 0.22842810825680135,
+   "ecart": 0.018082225765753968,
+   "IC95": "[+0.001 ; +0.036]",
+   "p": 0.07131962425129176,
+   "p_holm": 0.8558354910155012
+  },
+  {
+   "attribut": "âge — 0–35 (995) / 35 et + (505)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.23499152412456922,
+   "B": 0.2265871143298228,
+   "ecart": 0.008404409794746437,
+   "IC95": "[-0.008 ; +0.025]",
+   "p": 0.12372195960315265,
+   "p_holm": 1.0
+  },
+  {
+   "attribut": "âge — 0–35 (995) / 35 et + (505)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7597989949748744,
+   "B": 0.8033663366336634,
+   "ecart": -0.04356734165878906,
+   "IC95": "[-0.064 ; -0.024]",
+   "p": 0.00021151017005571166,
+   "p_holm": 0.003172652550835675
+  }
+ ],
+ "fairness_all": [
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.22106334479128464,
+   "B": 0.24033191198292803,
+   "écart A − B": -0.019268567191643382,
+   "IC95": "[-0.034 ; -0.004]",
+   "p": 0.40326510219109435,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7849056603773584,
+   "B": 0.7667824074074074,
+   "écart A − B": 0.018123252969950987,
+   "IC95": "[-0.001 ; +0.037]",
+   "p": 0.18922734021463805,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "HR@10",
+   "A": 0.9764150943396226,
+   "B": 0.9780092592592593,
+   "écart A − B": -0.0015941649196367091,
+   "IC95": "[-0.016 ; +0.014]",
+   "p": 0.8378068319522816,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.23165144341436028,
+   "B": 0.2376821057684273,
+   "écart A − B": -0.006030662354067018,
+   "IC95": "[-0.041 ; +0.026]",
+   "p": 0.7403109929357585,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7777130371449381,
+   "B": 0.7393700787401575,
+   "écart A − B": 0.038342958404780636,
+   "IC95": "[+0.001 ; +0.075]",
+   "p": 0.04780426920725839,
+   "p Holm": 0.6692597689016174
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "HR@10",
+   "A": 0.9781500364166059,
+   "B": 0.968503937007874,
+   "écart A − B": 0.009646099408731956,
+   "IC95": "[-0.020 ; +0.045]",
+   "p": 0.4851073009904626,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.2378819506874611,
+   "B": 0.22910010136229758,
+   "écart A − B": 0.008781849325163515,
+   "IC95": "[-0.006 ; +0.024]",
+   "p": 0.06433511276056623,
+   "p Holm": 0.836356465887361
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7843212237093691,
+   "B": 0.7691914022517912,
+   "écart A − B": 0.015129821457577908,
+   "IC95": "[-0.005 ; +0.036]",
+   "p": 0.18768566347024862,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "HR@10",
+   "A": 0.9732313575525813,
+   "B": 0.9795291709314228,
+   "écart A − B": -0.006297813378841499,
+   "IC95": "[-0.023 ; +0.009]",
+   "p": 0.435123697175436,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.24651033402255532,
+   "B": 0.22842810825680135,
+   "écart A − B": 0.018082225765753968,
+   "IC95": "[+0.001 ; +0.036]",
+   "p": 0.07131962425129176,
+   "p Holm": 0.8558354910155012
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7824390243902439,
+   "B": 0.7689416419386746,
+   "écart A − B": 0.013497382451569284,
+   "IC95": "[-0.010 ; +0.036]",
+   "p": 0.21083605982151654,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "HR@10",
+   "A": 0.975609756097561,
+   "B": 0.9762611275964391,
+   "écart A − B": -0.0006513714988781727,
+   "IC95": "[-0.019 ; +0.016]",
+   "p": 0.9422022451641715,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.23499152412456922,
+   "B": 0.2265871143298228,
+   "écart A − B": 0.008404409794746437,
+   "IC95": "[-0.008 ; +0.025]",
+   "p": 0.12372195960315265,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7597989949748744,
+   "B": 0.8033663366336634,
+   "écart A − B": -0.04356734165878906,
+   "IC95": "[-0.064 ; -0.024]",
+   "p": 0.00021151017005571166,
+   "p Holm": 0.003172652550835675
+  },
+  {
+   "modèle": "Hybride final (λ=0.7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "HR@10",
+   "A": 0.9768844221105528,
+   "B": 0.9782178217821782,
+   "écart A − B": -0.0013333996716253793,
+   "IC95": "[-0.016 ; +0.015]",
+   "p": 0.869992662698414,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.2347280273378494,
+   "B": 0.2403163053103987,
+   "écart A − B": -0.005588277972549294,
+   "IC95": "[-0.021 ; +0.010]",
+   "p": 0.17675505541875158,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.8045597484276731,
+   "B": 0.7979166666666666,
+   "écart A − B": 0.006643081761006475,
+   "IC95": "[-0.013 ; +0.025]",
+   "p": 0.9857721593370145,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "HR@10",
+   "A": 0.9669811320754716,
+   "B": 0.9756944444444444,
+   "écart A − B": -0.00871331236897277,
+   "IC95": "[-0.025 ; +0.007]",
+   "p": 0.31232366530603795,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.23836252362962881,
+   "B": 0.23345329316201827,
+   "écart A − B": 0.004909230467610548,
+   "IC95": "[-0.026 ; +0.034]",
+   "p": 0.44088720929608416,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.8047341587764021,
+   "B": 0.75748031496063,
+   "écart A − B": 0.047253843815772134,
+   "IC95": "[+0.014 ; +0.082]",
+   "p": 0.004161978037845274,
+   "p Holm": 0.05826769252983384
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "HR@10",
+   "A": 0.9715950473415877,
+   "B": 0.9763779527559056,
+   "écart A − B": -0.004782905414317806,
+   "IC95": "[-0.029 ; +0.025]",
+   "p": 0.7549582389016027,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.24558885271655886,
+   "B": 0.2338560319388909,
+   "écart A − B": 0.011732820777667963,
+   "IC95": "[-0.004 ; +0.029]",
+   "p": 0.05119071247696968,
+   "p Holm": 0.6654792622006058
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.8022944550669217,
+   "B": 0.7998976458546572,
+   "écart A − B": 0.0023968092122644835,
+   "IC95": "[-0.016 ; +0.022]",
+   "p": 0.91620183685715,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "HR@10",
+   "A": 0.9770554493307839,
+   "B": 0.9692937563971341,
+   "écart A − B": 0.007761692933649811,
+   "IC95": "[-0.010 ; +0.025]",
+   "p": 0.3854788534756135,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.2534773055727735,
+   "B": 0.23440900375635937,
+   "écart A − B": 0.019068301816414113,
+   "IC95": "[-0.000 ; +0.038]",
+   "p": 0.1485541456395293,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.8107317073170731,
+   "B": 0.7938674579624133,
+   "écart A − B": 0.0168642493546598,
+   "IC95": "[-0.006 ; +0.038]",
+   "p": 0.08745607822659594,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "HR@10",
+   "A": 0.9658536585365853,
+   "B": 0.973293768545994,
+   "écart A − B": -0.007440110009408696,
+   "IC95": "[-0.028 ; +0.013]",
+   "p": 0.4480857259357417,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.24204957979142488,
+   "B": 0.22986332927245334,
+   "écart A − B": 0.012186250518971542,
+   "IC95": "[-0.006 ; +0.030]",
+   "p": 0.16832567753797756,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.7863316582914573,
+   "B": 0.8291089108910892,
+   "écart A − B": -0.04277725259963183,
+   "IC95": "[-0.062 ; -0.023]",
+   "p": 0.00022193022781656041,
+   "p Holm": 0.0033289534172484063
+  },
+  {
+   "modèle": "Popularité récente (W=7)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "HR@10",
+   "A": 0.9708542713567839,
+   "B": 0.9742574257425742,
+   "écart A − B": -0.003403154385790308,
+   "IC95": "[-0.021 ; +0.015]",
+   "p": 0.7060181657485689,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.10291190441248793,
+   "B": 0.12026351460693882,
+   "écart A − B": -0.01735161019445089,
+   "IC95": "[-0.028 ; -0.007]",
+   "p": 0.037404067900440485,
+   "p Holm": 0.41144474690484534
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.5375786163522013,
+   "B": 0.4699074074074074,
+   "écart A − B": 0.06767120894479389,
+   "IC95": "[+0.036 ; +0.099]",
+   "p": 2.2202771349997918e-05,
+   "p Holm": 0.00031083879889997083
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "genre",
+   "groupes (A / B)": "F (636) / M (864)",
+   "indicateur": "HR@10",
+   "A": 0.7625786163522013,
+   "B": 0.8217592592592593,
+   "écart A − B": -0.059180642907058045,
+   "IC95": "[-0.099 ; -0.019]",
+   "p": 0.004903326047402625,
+   "p Holm": 0.06374323861623413
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.11351397420203961,
+   "B": 0.10633827753808732,
+   "écart A − B": 0.007175696663952291,
+   "IC95": "[-0.012 ; +0.026]",
+   "p": 0.4737732252628015,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.5042971595047342,
+   "B": 0.437007874015748,
+   "écart A − B": 0.06728928548898622,
+   "IC95": "[+0.011 ; +0.126]",
+   "p": 0.018956747910673952,
+   "p Holm": 0.22748097492808744
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "handicap",
+   "groupes (A / B)": "non (1373) / oui (127)",
+   "indicateur": "HR@10",
+   "A": 0.8004369992716679,
+   "B": 0.7559055118110236,
+   "écart A − B": 0.04453148746064428,
+   "IC95": "[-0.032 ; +0.123]",
+   "p": 0.23311156986216297,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.10856282633640767,
+   "B": 0.115231616840119,
+   "écart A − B": -0.00666879050371133,
+   "IC95": "[-0.017 ; +0.005]",
+   "p": 0.6673110610137489,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.51434034416826,
+   "B": 0.4901740020470829,
+   "écart A − B": 0.02416634212117713,
+   "IC95": "[-0.008 ; +0.058]",
+   "p": 0.15660056207386794,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "niveau d'études",
+   "groupes (A / B)": "< A Level (523) / ≥ A Level (977)",
+   "indicateur": "HR@10",
+   "A": 0.7915869980879541,
+   "B": 0.7993858751279427,
+   "écart A − B": -0.007798877039988605,
+   "IC95": "[-0.053 ; +0.034]",
+   "p": 0.7207716791905623,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.10889098418420562,
+   "B": 0.11429711039098576,
+   "écart A − B": -0.005406126206780146,
+   "IC95": "[-0.018 ; +0.007]",
+   "p": 0.5822915354384854,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.5051219512195122,
+   "B": 0.49218595450049457,
+   "écart A − B": 0.012935996719017628,
+   "IC95": "[-0.024 ; +0.047]",
+   "p": 0.49424638057334835,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "IMD",
+   "groupes (A / B)": "0–30 % (410) / 30–100 % (1011)",
+   "indicateur": "HR@10",
+   "A": 0.7951219512195122,
+   "B": 0.7932739861523245,
+   "écart A − B": 0.0018479650671877623,
+   "IC95": "[-0.044 ; +0.049]",
+   "p": 0.9379201139005743,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Equal opportunity (Recall@10)",
+   "A": 0.11444173436432262,
+   "B": 0.10988142996878508,
+   "écart A − B": 0.004560304395537534,
+   "IC95": "[-0.007 ; +0.016]",
+   "p": 0.40927128851102,
+   "p Holm": 1.0
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "Statistical parity (part longue traîne)",
+   "A": 0.4687437185929648,
+   "B": 0.5574257425742575,
+   "écart A − B": -0.08868202398129266,
+   "IC95": "[-0.121 ; -0.056]",
+   "p": 9.228863791750615e-08,
+   "p Holm": 1.3843295687625922e-06
+  },
+  {
+   "modèle": "NCF (NeuMF)",
+   "attribut": "âge",
+   "groupes (A / B)": "0–35 (995) / 35 et + (505)",
+   "indicateur": "HR@10",
+   "A": 0.8010050251256281,
+   "B": 0.7881188118811882,
+   "écart A − B": 0.012886213244439948,
+   "IC95": "[-0.031 ; +0.055]",
+   "p": 0.5580706206242851,
+   "p Holm": 1.0
+  }
+ ],
+ "click_trap": {
+  "T": 150,
+  "regs_flagged_T150": 347,
+  "share_active": 0.012,
+  "pairs_reweighted": 15575,
+  "share_pairs": 0.01,
+  "test_regs_flagged": 44
+ },
+ "concept_drift": {
+  "success_hist": 0.4653822715979937,
+  "success_2014J": 0.48463587921847245
+ },
+ "popularity_rank_stability_spearman": 0.853777270801697,
+ "parity_module_notebook": {
+  "warm": 1.0,
+  "cold": 1.0
+ },
+ "_meta": {
+  "kind": "offline_summary_enriched",
+  "generated_utc": "2026-12-19T22:23:13+00:00",
+  "generated_by": "ml/enrich_summary.py",
+  "notebook": "ml/Mini_Projet_Recommendation_Final.ipynb",
+  "original_summary": "artifacts/offline_summary.json (inchangé)",
+  "original_sha256": "bbe3b2935122be07bb3e1a4feadd38d6ef2c2d9266824d7d2f1623594e088aa3",
+  "namespace_variables": 301,
+  "versions": {
+   "numpy": "2.5.3",
+   "pandas": "3.0.5",
+   "scipy": "1.18.1",
+   "sklearn": "1.10.0"
+  },
+  "rule": "Aucune métrique fabriquée : chaque valeur provient d'une variable du notebook ou de sa sortie imprimée (voir _sources)."
+ },
+ "_sources": {
+  "loi_09_08_cadrage": "offline_summary.json['loi_09_08_cadrage'] (écrit par le notebook), recopié sans modification",
+  "latency_inprocess_ms": "offline_summary.json['latency_inprocess_ms'] (écrit par le notebook), recopié sans modification",
+  "drift_reference": "offline_summary.json['drift_reference'] (écrit par le notebook), recopié sans modification",
+  "mmr_sensitivity_test": "offline_summary.json['mmr_sensitivity_test'] (= lam_test), recopié",
+  "provenance": "texte descriptif (aucune valeur numérique)",
+  "eda": {
+   "*": "offline_summary.json['eda'] (dict écrit par le notebook, cellule d'export)",
+   "n_events": "studentVle.shape[0], imprimé par la cellule de chargement (execution.log : « studentVle (n, 6) »)"
+  },
+  "protocol": "EVAL_PRES, HIST_PRES, T_VAL, T_TEST, T_COV, len(val_users), len(test_users), K, SEED",
+  "tuning": {
+   "pop_recent / puresvd / cbf": "res_tune[(modèle, paramètre)] = nDCG@10 validation (T = 90) ; cbf 'inf' = h = None (pas de décroissance)",
+   "ncf_val_ndcg": "ncf_hist['nDCG@10 val'] (une valeur par époque)",
+   "best": "best (hyperparamètres retenus sur validation)",
+   "weights_best": "W_BEST",
+   "weights_ndcg_val": "max(w_tab['nDCG@10'])",
+   "weights_grid": "w_tab (grille des poids, validation)"
+  },
+  "test_results": "offline_summary.json['test_results'] (= main_table du notebook), recopié",
+  "paired_tests": "cmp_df : Δ nDCG@10 apparié par inscription, IC bootstrap 95 %, Wilcoxon signé-rang, correction de Holm sur la famille de tests ; clés renommées (delta, p_holm)",
+  "ablation": "offline_summary.json['ablation'] (= abl_df) ; clés renommées : Δ nDCG -> delta, p Holm -> p_holm",
+  "mmr_sensitivity_val": "lam_val (balayage λ sur validation, T = 90)",
+  "cold_start_user": "offline_summary.json['cold_start_user'] (= res_cold), recopié",
+  "cold_start_item": "cold_item_tables[split]['nDCG@10'] par modèle (items jamais vus à T)",
+  "causal": {
+   "population": "HIST_PRES ; len(pop90) (inscrits encore actifs à J90) ; len(pop60) ; len(COV) covariables pré-traitement ; T_COV, T_VAL",
+   "psm[*]": "psm[k] (psm_analysis : PSM 1:1 intra-cours, caliper 0,2σ du logit, IC bootstrap) — clés renommées",
+   "psm[*].att_ipw / ic95_ipw": "psm[k]['ATT IPW (Hájek)'], psm[k]['IC95 IPW']",
+   "psm[*].att_suivante": "psm[k]['ATT suivante'] (issue : évaluation suivante)",
+   "psm[*].evalue": "psm[k]['E-value'] / ['E-value IC']",
+   "psm[*].decision": "psm_table['décision (4 critères)']",
+   "psm[*].j60_*": "rob (robustesse : covariables arrêtées à J60)",
+   "psm[*].tlearner_*": "het_rows (écart d'effet Q5 − Q1 de τ̂ hors pli) et mu_auc_rows (AUC hors pli de μ1, μ0)",
+   "psm[*].cate_ok": "cate_ok[k]",
+   "negative_control": "neg_ctrl (psm_analysis('homepage', pop90)) ; significatif = nc_sig",
+   "criteria": "recalcul des booléens à partir de psm[k] avec EXACTEMENT les seuils du code du notebook (cellule 17 : SMD < 0,1 ; % appariés ≥ 0,9 ; IC excluant 0 ; cellule 19 : ET NON nc_sig) ; 'valide' = psm[k]['valide'] tel que calculé par le notebook",
+   "causal_valid / eta / eta_exploratory / sigma_c": "CAUSAL_VALID, ETA, ETA_EXPLO, SIGMA_C",
+   "eta_validation": "eta_val (nDCG/HR/ILD sur validation pour η ∈ {0 ; 0,1 ; 0,25 ; 0,5 ; 1})",
+   "exploratory_ablation": "offline_summary.json['ablation'], ligne « + composante causale (exploratoire) »",
+   "decision": "msg"
+  },
+  "exposure_by_type": "exp_types (part des expositions top-10 par type d'activité, test) — 10 types les plus exposés par l'hybride",
+  "fairness": "fair_df, lignes « Hybride final » : toutes les lignes Equal opportunity (Recall@10) + toute ligne significative après Holm (p Holm < 0,05)",
+  "fairness_all": "fair_df complet (3 modèles × 5 attributs × 3 indicateurs)",
+  "click_trap": "len(_trap), _trap_pct, _p['trap'].sum(), _p['trap'].mean() : variables temporaires supprimées par la cellule (del) — valeurs lues dans sa sortie imprimée (execution.log, arrondi d'impression 0,1 %) ; test_regs_flagged = len(trap_test)",
+  "concept_drift": "y_hist = regs.loc[is_hist, 'success'].mean(), y_eval = regs.loc[is_eval, 'success'].mean() (taux de réussite historique vs 2014J)",
+  "popularity_rank_stability_spearman": "rho_pop = spearmanr(pop_90, pop_150) (stabilité des rangs de popularité 2014J, T = 90 vs T = 150)",
+  "parity_module_notebook": "same_warm, same_cold (part de recommandations identiques module exporté / notebook)"
+ },
+ "unavailable": [
+  {
+   "metric": "Effet causal validé d'un type de ressource sur la réussite",
+   "reason": "Aucune estimation ne passe les 4 critères pré-spécifiés (contrôle négatif homepage significatif) : CAUSAL_VALID = False."
+  },
+  {
+   "metric": "Correction du biais d'exposition / de position (IPS, propensités d'affichage)",
+   "reason": "OULAD ne journalise pas ce qui a été affiché aux étudiants ; le notebook n'estime aucune propension d'exposition."
+  },
+  {
+   "metric": "Effet causal en ligne d'une recommandation (M2 SIE)",
+   "reason": "Requiert une expérience randomisée sur les données terrain consenties ; non mesurable hors ligne."
+  },
+  {
+   "metric": "Latence P95 sous charge HTTP",
+   "reason": "Le notebook ne mesure que la latence in-process (latency_inprocess_ms) ; la P95 HTTP est mesurée en ligne par la plateforme."
+  }
+ ]
+}

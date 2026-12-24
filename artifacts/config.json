@@ -1,0 +1,27 @@
+{
+  "T_test": 150,
+  "K": 10,
+  "W_pop_recent": 7,
+  "k_svd": 4,
+  "h_cbf": 14,
+  "ncf_epochs": 4,
+  "weights": [
+    0.0,
+    0.25,
+    0.75
+  ],
+  "lambda": 0.7,
+  "eta": 0.0,
+  "eta_exploratory": 0.5,
+  "sigma_c": 0.17091910001541463,
+  "n_cand": 100,
+  "causal_valid": false,
+  "feature_store_version": "oulad_t150_v1",
+  "generated_by": "Mini_Projet_Recommendation_Final.ipynb",
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "scipy": "1.18.1",
+    "sklearn": "1.10.0"
+  }
+}

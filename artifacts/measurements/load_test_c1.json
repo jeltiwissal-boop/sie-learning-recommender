@@ -1,0 +1,26 @@
+{
+  "base": "http://127.0.0.1:8078",
+  "requests": 3000,
+  "concurrency": 1,
+  "duration_s": 6.28,
+  "throughput_rps": 477.5,
+  "errors": 0,
+  "roundtrip_ms": {
+    "mean": 1.96,
+    "p50": 1.79,
+    "p95": 2.88,
+    "p99": 3.85,
+    "max": 18.62
+  },
+  "server_ms": {
+    "mean": 1.29,
+    "p95": 2.14
+  },
+  "uncached": {
+    "n": 195,
+    "p95_ms": 4.37
+  },
+  "target_ms": 100,
+  "synthetic_agents_created": true,
+  "verdict": "PASS"
+}

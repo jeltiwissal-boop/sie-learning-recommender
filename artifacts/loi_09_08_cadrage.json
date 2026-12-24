@@ -1,0 +1,32 @@
+{
+  "loi": "Loi marocaine n° 09-08 (protection des données à caractère personnel)",
+  "policy_version": "1.0",
+  "finalite": "Recommandation pédagogique personnalisée et évaluation académique M2 SIE (TN/TA)",
+  "duree_conservation": "Durée du module M2 SIE (suppression/archivage anonymisé après soutenance)",
+  "donnees_collectees_minimales": [
+    "pseudo_id (HMAC-SHA256 salé)",
+    "cohort (TN|TA)",
+    "code_module",
+    "preferred_types",
+    "preferred_lang",
+    "consent_given",
+    "consent_timestamp_utc",
+    "id_site",
+    "event_type",
+    "rating",
+    "time_spent_sec",
+    "quiz_score"
+  ],
+  "donnees_exclues_interdites": [
+    "nom_complet",
+    "email_nominatif",
+    "cne_apogee",
+    "adresse_ip_brute",
+    "attributs_sensibles_en_entree_modele (gender, disability, imd_band, age_band)"
+  ],
+  "droits_garantis": [
+    "Consentement éclairé préalable et bloquant",
+    "Pseudonymisation cryptographique HMAC-SHA256 salée",
+    "Réinitialisation et droit à l'effacement en cascade"
+  ]
+}

@@ -1,0 +1,36 @@
+# Image de déploiement Render (même application que Dockerfile, un seul worker, réplication SQLite facultative).
+FROM python:3.13-slim
+
+ARG LITESTREAM_VERSION=v0.3.13
+ARG LITESTREAM_SHA256=eb75a3de5cab03875cdae9f5f539e6aedadd66607003d9b1e7a9077948818ba0
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    OI_ROOT=/app DATA_DIR=/app/data LOG_DIR=/app/logs LIVE_DIR=/app/artifacts/live \
+    CATALOG_PATH=/app/catalog/catalog_m2sie.json WEB_CONCURRENCY=1
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Litestream : binaire officiel, somme SHA-256 vérifiée
+ADD https://github.com/benbjohnson/litestream/releases/download/${LITESTREAM_VERSION}/litestream-${LITESTREAM_VERSION}-linux-amd64.tar.gz /tmp/litestream.tgz
+RUN echo "${LITESTREAM_SHA256}  /tmp/litestream.tgz" | sha256sum -c - \
+ && tar -xzf /tmp/litestream.tgz -C /usr/local/bin litestream && rm /tmp/litestream.tgz
+
+COPY backend ./backend
+COPY frontend ./frontend
+COPY artifacts ./artifacts
+COPY data/catalog_m2sie.json ./catalog/catalog_m2sie.json
+COPY ml ./ml
+COPY scripts ./scripts
+COPY deploy/render/litestream.yml /etc/litestream.yml
+COPY deploy/render/start.sh /app/start.sh
+
+RUN useradd --create-home --uid 10001 organic \
+ && mkdir -p /app/data /app/logs /app/artifacts/live \
+ && chown -R organic:organic /app/data /app/logs /app/artifacts \
+ && chmod 0755 /app/start.sh
+USER organic
+
+WORKDIR /app/backend
+CMD ["/app/start.sh"]

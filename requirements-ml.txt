@@ -1,0 +1,3 @@
+-r requirements.txt
+# Ré-exécution intégrale du notebook sur OULAD (ml/build_artifacts.py)
+matplotlib>=3.8

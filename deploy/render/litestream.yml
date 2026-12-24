@@ -1,0 +1,15 @@
+# Réplication continue de la base SQLite vers un stockage objet compatible S3 (Cloudflare R2, AWS S3, Backblaze B2…).
+# Toutes les valeurs viennent des variables d'environnement du service Render : aucun identifiant n'est stocké ici.
+dbs:
+  - path: ${DB_PATH}
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: ${LITESTREAM_PATH}
+        endpoint: ${LITESTREAM_ENDPOINT}
+        region: ${LITESTREAM_REGION}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
+        sync-interval: 1s
+        snapshot-interval: 6h
+        retention: 168h

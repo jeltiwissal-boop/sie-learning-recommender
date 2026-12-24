@@ -1,0 +1,4 @@
+source: https://archive.ics.uci.edu/dataset/349 (archive officielle UCI, licence CC BY 4.0)
+url: https://archive.ics.uci.edu/static/public/349/open+university+learning+analytics+dataset.zip
+downloaded_utc: 2026-12-19T22:06:57Z
+note: source officielle analyse.kmi.open.ac.uk redirige vers research.stem.open.ac.uk (hote non autorise) ; 6 fichiers televerses par l utilisateur identiques (SHA-256) a ceux de UCI
