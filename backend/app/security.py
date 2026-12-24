@@ -54,17 +54,32 @@ def make_token(sub: str, role: str = "student", jti: str | None = None, exp: int
     if jti:
         payload["jti"] = jti
     body = _b64(json.dumps(payload).encode())
-    sig = _b64(hmac.new(SECRET_KEY.encode(), body.encode(), hashlib.sha256).digest())
+    sig = _b64(hmac.new(_role_key(role), body.encode(), hashlib.sha256).digest())
     return f"{body}.{sig}"
 
 
-def read_token(token: str):
+ROLES = ("student", "admin")
+
+
+def _role_key(role: str) -> bytes:
+    """Une clé de signature distincte par espace (dérivée de SECRET_KEY) : un jeton émis par l'espace
+    étudiant ne peut pas être vérifié par l'espace administrateur, et inversement."""
+    if role not in ROLES:
+        raise ValueError(role)
+    return hmac.new(SECRET_KEY.encode(), f"learnify-token:{role}".encode(), hashlib.sha256).digest()
+
+
+def read_token(token: str, role: str | None = None):
+    """Vérifie un jeton. Avec `role`, seule la clé de cet espace est acceptée."""
     try:
         body, sig = token.split(".")
-        exp_sig = _b64(hmac.new(SECRET_KEY.encode(), body.encode(), hashlib.sha256).digest())
+        data = json.loads(_unb64(body))
+        expected = role or data.get("role")
+        if expected not in ROLES or data.get("role") != expected:
+            return None
+        exp_sig = _b64(hmac.new(_role_key(expected), body.encode(), hashlib.sha256).digest())
         if not hmac.compare_digest(sig, exp_sig):
             return None
-        data = json.loads(_unb64(body))
         return data if data["exp"] > time.time() else None
     except Exception:
         return None

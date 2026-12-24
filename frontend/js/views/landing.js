@@ -1,12 +1,11 @@
-// Page d'accueil publique : une phrase, le choix de l'espace (étudiant ou administrateur), trois étapes.
-import { session } from "../api.js";
+// Page d'accueil publique : une phrase et deux accès distincts, chacun vers son propre espace (URL séparées).
+// Elle ne lit aucune session : chaque espace gère seul son authentification.
 import { brand, footer, APP_NAME } from "../ui.js";
 
 export async function landing(root) {
-  const s = session.get();
   root.innerHTML = `
   <div class="landing">
-    <header class="top">${brand()}</header>
+    <header class="top">${brand("/")}</header>
     <main class="hero">
       <p class="eyebrow">Master 2 Systèmes Intelligents pour l'Éducation · ENS Meknès</p>
       <h1>Trouve plus vite les bonnes ressources du cours.</h1>
@@ -16,14 +15,14 @@ export async function landing(root) {
       <h2 id="choose">Choisis ton espace</h2>
       <div class="space-grid">
         <div class="space">
-          <h3>Étudiant</h3>
+          <h3>Espace étudiant</h3>
           <p>Reçois tes recommandations, consulte le catalogue et gère tes données.</p>
-          <div class="cta">${s ? `<a class="btn" href="#/app">Accéder à mon espace</a>` : `<a class="btn" href="#/join">Créer mon compte</a><a class="btn ghost" href="#/login">Se connecter</a>`}</div>
+          <div class="cta"><a class="btn" href="/etudiant">Se connecter</a><a class="btn ghost" href="/etudiant#/join">Créer un compte</a></div>
         </div>
         <div class="space">
-          <h3>Administrateur</h3>
+          <h3>Espace administrateur</h3>
           <p>Gère les ressources, suis les comptes étudiants et le moteur de recommandation.</p>
-          <div class="cta"><a class="btn ghost" href="#/admin/login">Espace administrateur</a></div>
+          <div class="cta"><a class="btn" href="/administration#/login">Connexion administrateur</a></div>
         </div>
       </div>
     </section>

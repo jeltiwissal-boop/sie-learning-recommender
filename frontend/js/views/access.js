@@ -1,9 +1,9 @@
-import { api, session } from "../api.js";
+import { api, session } from "../etudiant/session.js";
 import { brand, esc, $, $$, LANG, toast } from "../ui.js";
 
 const side = (title, text) => `
   <aside class="side">
-    ${brand("#/", "Retour à l'accueil")}
+    ${brand("/", "Retour à l'accueil")}
     <div><h2>${title}</h2><p>${text}</p></div>
   </aside>`;
 
@@ -26,7 +26,7 @@ export async function join(root) {
           <h4>Conservation & autorité</h4><p>${esc(pol.retention)}. Autorité de contrôle : ${esc(pol.authority)}.</p>
         </div>
         <label class="check"><input type="checkbox" id="ok"><span>J'ai lu ces informations et je consens librement au traitement décrit. Je sais que je peux retirer ce consentement et supprimer mes données à tout moment.</span></label>
-        <div style="display:flex;gap:12px"><button class="btn" id="next" disabled>J'accepte et je continue</button><a class="btn ghost" href="#/">Je refuse</a></div>`
+        <div style="display:flex;gap:12px"><button class="btn" id="next" disabled>J'accepte et je continue</button><a class="btn ghost" href="/">Je refuse</a></div>`
       : `
         <p class="step-label">Étape 2 sur 3 · Compte</p>
         <h1>Choisis un identifiant</h1>
@@ -57,8 +57,8 @@ export async function join(root) {
 }
 
 export function login(root) {
-  root.innerHTML = `<div class="gate">${side("Bon retour", "Tes recommandations tiennent compte de tes dernières consultations.")}
-    <main class="main"><h1>Se connecter</h1>
+  root.innerHTML = `<div class="gate">${side("Espace étudiant", "Tes recommandations tiennent compte de tes dernières consultations.")}
+    <main class="main"><h1>Connexion étudiant</h1>
       <form id="f" style="margin-top:20px">
         <div class="field"><label>Identifiant</label><input class="input" name="identifier" autocomplete="username" required></div>
         <div class="field"><label>Mot de passe</label><input class="input" type="password" name="password" autocomplete="current-password" required></div>

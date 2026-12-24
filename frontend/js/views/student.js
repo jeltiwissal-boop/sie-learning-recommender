@@ -1,7 +1,7 @@
 // Espace étudiant — cinq pages simples : Accueil, Mes recommandations, Catalogue, Mon historique, Mes données.
 // Les recommandations viennent toujours du moteur (/recommend) ; les explications reprennent les signaux
 // qui ont réellement compté dans le score (popularité récente, proximité de contenu, diversité).
-import { api, beacon, session } from "../api.js";
+import { api, beacon, session } from "../etudiant/session.js";
 import { brand, footer, esc, $, $$, LANG, ICON, toast, modal } from "../ui.js";
 
 let current = null; // ressource ouverte : {id, t0, rec_id, rank}
@@ -19,12 +19,12 @@ function shell(root, active, title, inner) {
     <aside class="side-nav">
       ${brand("#/app", "M2 SIE · ENS Meknès")}
       <nav>${NAV.map(([k, l]) => `<a href="#/${k === "app" ? "app" : "app/" + k}" class="${active === k ? "on" : ""}">${l}</a>`).join("")}</nav>
-      <a href="#/" id="logout" class="logout">Se déconnecter</a>
+      <a href="#/login" id="logout" class="logout">Se déconnecter</a>
     </aside>
     <main class="page"><h1 class="page-title">${title}</h1>${inner}${footer()}</main>
   </div>
   <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>`;
-  $("#logout").onclick = (e) => { e.preventDefault(); closeDrawer(); session.clear(); location.hash = "#/"; };
+  $("#logout").onclick = (e) => { e.preventDefault(); closeDrawer(); session.clear(); location.hash = "#/login"; toast("Tu es déconnecté."); };
   $("#scrim").onclick = closeDrawer;
 }
 
@@ -188,7 +188,7 @@ export async function data(root) {
     const m = modal(`<h3>Supprimer ton compte</h3><p class="muted">Cette action est définitive. Tape <b>SUPPRIMER</b> pour confirmer.</p><input class="input" id="cf" aria-label="Confirmation"><div class="row-btns"><button class="btn danger small" id="y" disabled>Supprimer</button><button class="btn ghost small" id="n">Annuler</button></div>`);
     $("#cf", m.el).oninput = (e) => ($("#y", m.el).disabled = e.target.value !== "SUPPRIMER");
     $("#n", m.el).onclick = m.close;
-    $("#y", m.el).onclick = async () => { await api("/me", { method: "DELETE" }); m.close(); session.clear(); toast("Compte et données supprimés."); location.hash = "#/"; };
+    $("#y", m.el).onclick = async () => { await api("/me", { method: "DELETE" }); m.close(); session.clear(); toast("Compte et données supprimés."); location.href = "/"; };
   };
 }
 

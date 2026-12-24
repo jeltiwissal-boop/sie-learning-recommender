@@ -32,7 +32,7 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 2. Inscription avec consentement
   const ident = `verif-deploiement-${Date.now()}`, pw = "motdepasse-verif-1";
-  await pg.goto(BASE + "/#/join"); await pg.waitForSelector("#ok");
+  await pg.goto(BASE + "/etudiant#/join"); await pg.waitForSelector("#ok");
   await pg.check("#ok"); await pg.click("#next");
   await pg.fill("form input[name=identifier]", ident); await pg.fill("form input[name=password]", pw);
   await pg.click("form button"); await pg.waitForURL(/#\/onboarding/, { timeout: 30000 });
@@ -61,7 +61,7 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 5. Navigation étudiant
   for (const [s, label] of [["recos", "Mes recommandations"], ["history", "Mon historique"], ["catalog", "Catalogue"], ["data", "Mes données"]]) {
-    await pg.goto(BASE + "/#/app/" + s); await pg.waitForTimeout(1500);
+    await pg.goto(BASE + "/etudiant#/app/" + s); await pg.waitForTimeout(1500);
     let detail = "";
     if (s === "history") { const txt = await pg.locator("#hs").innerText(); detail = txt.length > 20 ? "consultation enregistrée" : "vide"; ok(label, txt.length > 20 && await noCrash(), detail); }
     else if (s === "recos") { await pg.waitForSelector("#recs [data-i]", { timeout: 20000 }).catch(() => {}); const n = await pg.locator("#recs [data-i]").count(); ok(label, n >= 5 && await noCrash(), `${n} recommandations`); }
@@ -79,14 +79,14 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 7. Déconnexion / reconnexion
   await pg.click("#logout"); await pg.waitForTimeout(800);
-  await pg.goto(BASE + "/#/login"); await pg.waitForSelector("form input[name=identifier]");
+  await pg.goto(BASE + "/etudiant#/login"); await pg.waitForSelector("form input[name=identifier]");
   await pg.fill("form input[name=identifier]", ident); await pg.fill("form input[name=password]", pw);
   await pg.click("form button"); await pg.waitForURL(/#\/app/, { timeout: 30000 });
   await pg.waitForSelector("[data-i]", { timeout: 60000 }).catch(() => {});
   ok("Déconnexion puis connexion", pg.url().includes("#/app") && (await pg.locator("[data-i]").count()) > 0);
 
   // 8. Suppression définitive du compte (droit à l'effacement)
-  await pg.goto(BASE + "/#/app/data"); await pg.waitForSelector("#del");
+  await pg.goto(BASE + "/etudiant#/app/data"); await pg.waitForSelector("#del");
   await pg.click("#del"); await pg.fill("#cf", "SUPPRIMER"); await pg.click("#y"); await pg.waitForTimeout(1500);
   const relog = await pg.request.post(BASE + "/auth/login", { data: { identifier: ident, password: pw } });
   ok("Suppression du compte (connexion ensuite refusée)", relog.status() === 401 || relog.status() === 404, `HTTP ${relog.status()}`);
@@ -97,11 +97,11 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 10. Espace administrateur (lecture seule : aucune ressource n'est modifiée)
   if (ADMIN_PW) {
-    await pg.goto(BASE + "/#/admin"); await pg.waitForSelector("input[name=p]");
+    await pg.goto(BASE + "/administration#/login"); await pg.waitForSelector("input[name=p]");
     await pg.fill("input[name=p]", ADMIN_PW); await pg.click("form button"); await pg.waitForTimeout(2500);
     const sections = ["overview", "resources", "students", "recommendations", "privacy"];
     let bad = [];
-    for (const s of sections) { await pg.goto(BASE + "/#/admin/" + s); await pg.waitForTimeout(1800); if (!(await noCrash())) bad.push(s); await shot("05_admin_" + s); }
+    for (const s of sections) { await pg.goto(BASE + "/administration#/" + s); await pg.waitForTimeout(1800); if (!(await noCrash())) bad.push(s); await shot("05_admin_" + s); }
     ok("Espace administrateur (5 pages)", bad.length === 0, bad.length ? "échec : " + bad.join(", ") : "toutes affichées");
   } else ok("Espace administrateur", false, "ADMIN_PASSWORD non fourni : non testé");
 

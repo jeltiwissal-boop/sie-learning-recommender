@@ -63,7 +63,23 @@ def startup():
 app.mount("/assets", StaticFiles(directory=FRONTEND_DIR), name="assets")
 
 
+NO_CACHE = {"Cache-Control": "no-cache"}  # une nouvelle version déployée est prise en compte immédiatement
+
+
+# Deux espaces, deux URL, deux pages indépendantes (chacune charge uniquement son propre code).
+@app.get("/etudiant", include_in_schema=False)
+@app.get("/etudiant/", include_in_schema=False)
+def espace_etudiant():
+    return FileResponse(FRONTEND_DIR / "etudiant.html", headers=NO_CACHE)
+
+
+@app.get("/administration", include_in_schema=False)
+@app.get("/administration/", include_in_schema=False)
+def espace_administration():
+    return FileResponse(FRONTEND_DIR / "administration.html", headers={**NO_CACHE, "X-Robots-Tag": "noindex, nofollow"})
+
+
 @app.get("/", include_in_schema=False)
 @app.get("/{full_path:path}", include_in_schema=False)
 def spa(full_path: str = ""):
-    return FileResponse(FRONTEND_DIR / "index.html")
+    return FileResponse(FRONTEND_DIR / "index.html", headers=NO_CACHE)

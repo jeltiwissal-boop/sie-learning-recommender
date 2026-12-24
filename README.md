@@ -51,10 +51,16 @@ Ouvrir **http://localhost:8000** :
 
 | URL | Contenu |
 |---|---|
-| `/#/` | page d'accueil de **Learnify** (présentation courte) |
-| `/#/join` | consentement Loi 09-08 → inscription → préférences (cohorte, thèmes, formats, langues) |
-| `/#/app` | espace étudiant : Accueil · Mes recommandations · Catalogue · Mon historique · Mes données |
-| `/#/admin` | espace administrateur (mot de passe `ADMIN_PASSWORD`, demandé à chaque entrée depuis l'accueil ; session de 2 h limitée à l'onglet) |
+| `/` | page d'accueil de **Learnify** : deux accès distincts, « Espace étudiant » et « Espace administrateur » |
+| `/etudiant` | **espace étudiant** (page, code et session propres) : connexion `#/login`, inscription `#/join` (consentement Loi 09-08 → compte → préférences), puis Accueil · Mes recommandations · Catalogue · Mon historique · Mes données |
+| `/administration` | **espace administrateur** (page, code et session propres) : connexion par mot de passe `ADMIN_PASSWORD`, session serveur révocable de 2 h limitée à l'onglet ; Vue d'ensemble · Ressources · Étudiants · Recommandations · Données et confidentialité |
+
+Les deux espaces sont **indépendants** : chacun charge uniquement son propre code (`js/etudiant.js` ou
+`js/administration.js`), garde sa session dans son propre emplacement du navigateur (`learnify.etudiant`,
+`learnify.admin`) et reçoit des jetons signés avec **sa propre clé** (dérivée de `SECRET_KEY`) : un jeton étudiant
+n'est jamais reconnu par l'API d'administration, et inversement (403). La déconnexion d'un espace ramène à sa propre
+page de connexion et ne touche pas l'autre. Les anciens liens `/#/login`, `/#/join`, `/#/app/…`, `/#/admin/…`
+sont redirigés vers l'espace correspondant.
 | `/docs` | documentation OpenAPI interactive |
 
 Le frontend est servi par FastAPI (modules ES natifs, aucune étape de build).
@@ -87,13 +93,15 @@ pip install -r requirements-dev.txt
 python -m pytest -q tests
 ```
 
-36 tests automatisés, base temporaire isolée, secrets de test :
+47 tests automatisés, base temporaire isolée, secrets de test :
 
 - `test_api.py` : contrat de l'API, exclusion des ressources consultées ou jugées « pas utile », cache et invalidation, validation des feedbacks, quiz, mode OULAD explicite (503 si artefacts absents : jamais de moteur de substitution) ;
 - `test_privacy.py` : consentement obligatoire et versionné, aucun identifiant ni mot de passe en clair en base, export, effacement en cascade (journal d'effacement sans pseudonyme), protection des routes admin ;
 - `test_model.py` : `backend/app/model/recommender.py` identique au `RECOMMENDER_SRC` du notebook ; `LiveRecommender` ne redéfinit aucune formule (`_rank_candidates`, `_z`, `_onboarding_vec`, `_ncf`) ; MMR vérifié contre une ré-implémentation indépendante ; hyperparamètres du notebook ; λ ↓ ⇒ ILD ↑ ;
 - `test_latency.py` : P95 de `/recommend` < 100 ms, avec et sans cache ;
-- `test_etl_admin.py` : séparation réel / simulé, appels admin non journalisés comme expositions, ETL, versions et rollback, validation temporelle avant promotion, pouls temps réel, inférence A/B et équité, survie d'une version du modèle à la perte du disque (Render).
+- `test_etl_admin.py` : séparation réel / simulé, appels admin non journalisés comme expositions, ETL, versions et rollback, validation temporelle avant promotion, pouls temps réel, inférence A/B et équité, survie d'une version du modèle à la perte du disque (Render) ;
+- `test_admin_manage.py` : gestion du catalogue (ajout, modification, suppression, popularité réalignée) et sécurité de l'administration : chacune des routes `/admin/*` en accès direct (sans jeton 401, jeton faux 401, jeton étudiant 403), jeton signé sans session refusé, déconnexion = révocation, expiration ;
+- `test_spaces.py` : séparation des deux espaces : URL et pages distinctes, aucun code d'un espace chargé par l'autre, emplacements de session séparés, clés de signature distinctes (jeton forgé ou d'ancien format refusé), jetons croisés refusés, déconnexion indépendante.
 
 ## 4. Architecture
 

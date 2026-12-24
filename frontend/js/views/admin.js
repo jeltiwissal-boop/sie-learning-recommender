@@ -2,7 +2,7 @@
 // Données réelles et simulées restent séparées (sélecteur « Réelles / Simulées »), jamais additionnées.
 // Les résultats scientifiques détaillés (métriques, A/B, causalité, dérive) restent dans le notebook, le rapport
 // et l'API (/admin/metrics, /admin/performance…) : ils ne sont plus affichés ici.
-import { api, session } from "../api.js";
+import { api, session } from "../admin/session.js";
 import { brand, footer, esc, $, $$, LANG, toast, modal } from "../ui.js";
 
 const PAGES = [
@@ -12,7 +12,7 @@ const PAGES = [
   ["recommendations", "Recommandations"],
   ["privacy", "Données et confidentialité"],
 ];
-const A = (p, o = {}) => api(p, { ...o, admin: true });
+const A = api; // appels authentifiés avec la session administrateur
 const src = () => localStorage.getItem("oi.source") || "real";
 const day = (ts) => (ts ? new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }) : "—");
 const when = (ts) => (ts ? new Date(ts).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
@@ -22,38 +22,38 @@ const bindSwitch = (redraw) => $$(".switch [data-s]").forEach((b) => (b.onclick 
 const synNote = () => (src() === "synthetic" ? `<p class="note">Données simulées : parcours générés pour tester la plateforme. Ce ne sont pas des étudiants réels.</p>` : "");
 
 export async function adminLogin(root) {
-  root.innerHTML = `<div class="gate"><aside class="side">${brand("#/", "Retour à l'accueil")}<div><h2>Espace administrateur</h2><p>Réservé à l'administrateur de la plateforme. Les étudiants se connectent depuis l'accueil, avec leur propre compte.</p></div></aside>
+  root.innerHTML = `<div class="gate"><aside class="side">${brand("/", "Retour à l'accueil")}<div><h2>Espace administrateur</h2><p>Réservé à l'administrateur de la plateforme. Les étudiants ont leur propre espace et leur propre compte.</p></div></aside>
     <main class="main"><h1>Connexion administrateur</h1>
     <form id="f"><div class="field"><label for="p">Mot de passe administrateur</label><input class="input" id="p" type="password" name="p" required autocomplete="current-password"></div>
     <p class="err" id="err"></p><button class="btn">Se connecter</button></form></main></div>`;
   $("#f").onsubmit = async (e) => {
     e.preventDefault();
-    try { const r = await api("/auth/admin", { method: "POST", body: { password: new FormData(e.target).get("p") } }); session.setAdmin(r.token); location.hash = "#/admin/overview"; }
+    try { const r = await api("/auth/admin", { method: "POST", body: { password: new FormData(e.target).get("p") } }); session.set(r.token); location.hash = "#/overview"; }
     catch (err) { $("#err").textContent = err.message; }
   };
 }
 
 export async function admin(root, page = "overview") {
-  if (page === "login") { session.clearAdmin(); return adminLogin(root); } // entrée depuis l'accueil : mot de passe exigé
-  if (!session.admin()) return adminLogin(root);
-  try { await api("/auth/admin/session", { admin: true }); } // vérification côté serveur avant tout affichage
-  catch { session.clearAdmin(); return adminLogin(root); }
+  if (page === "login") { session.clear(); return adminLogin(root); } // page de connexion : toute session ouverte est oubliée
+  if (!session.get()) { location.hash = "#/login"; return; }
+  try { await api("/auth/admin/session"); } // vérification côté serveur avant tout affichage
+  catch { session.clear(); location.hash = "#/login"; return; }
   if (!PAGES.some(([k]) => k === page)) page = "overview";
   const title = PAGES.find(([k]) => k === page)[1];
   root.innerHTML = `<div class="shell">
-    <aside class="side-nav">${brand("#/admin/overview", "Espace administrateur")}
-      <nav>${PAGES.map(([k, l]) => `<a href="#/admin/${k}" class="${k === page ? "on" : ""}">${l}</a>`).join("")}</nav>
-      <a href="#/" id="alogout" class="logout">Se déconnecter</a></aside>
+    <aside class="side-nav">${brand("#/overview", "Espace administrateur")}
+      <nav>${PAGES.map(([k, l]) => `<a href="#/${k}" class="${k === page ? "on" : ""}">${l}</a>`).join("")}</nav>
+      <a href="#/login" id="alogout" class="logout">Se déconnecter</a></aside>
     <main class="page"><h1 class="page-title">${title}</h1><div id="sec" class="loading">Chargement…</div>${footer()}</main></div>`;
   $("#alogout").onclick = async (e) => {
     e.preventDefault();
-    try { await api("/auth/admin/logout", { method: "POST", admin: true }); } catch { /* déjà fermée */ }
-    session.clearAdmin(); location.hash = "#/";
+    try { await api("/auth/admin/logout", { method: "POST" }); } catch { /* déjà fermée */ }
+    session.clear(); location.hash = "#/login"; toast("Vous êtes déconnecté de l'espace administrateur.");
   };
   const el = $("#sec");
   try { await VIEWS[page](el); el.classList.remove("loading"); }
   catch (e) {
-    if (e.status === 401 || e.status === 403) { session.clearAdmin(); return adminLogin(root); }
+    if (e.status === 401 || e.status === 403) { session.clear(); location.hash = "#/login"; return; }
     el.className = ""; el.innerHTML = `<p class="note">Erreur : ${esc(e.message)}</p>`;
   }
 }
@@ -64,7 +64,7 @@ function watch(el) {
   clearInterval(live);
   let fp = null;
   const tick = async () => {
-    if (!location.hash.startsWith("#/admin/overview") && location.hash !== "#/admin") return clearInterval(live);
+    if (!["#/overview", "#/", ""].includes(location.hash)) return clearInterval(live);
     try {
       const p = await A(`/admin/pulse?source=${src()}`);
       if (fp !== null && p.fingerprint !== fp) await overview(el, true);

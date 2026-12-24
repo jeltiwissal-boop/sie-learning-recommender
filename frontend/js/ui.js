@@ -7,7 +7,7 @@ export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp
 export const APP_NAME = "Learnify";
 // Logo d'origine du projet : une pousse (forest, ivory, copper).
 export const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#183D32"/><path d="M20 31c0-8 0-12 0-17M20 22c-4-1-7-4-7.5-8.5 4.5.3 7.3 3.2 7.5 8.5zM20 19c3.6-.8 6.3-3.5 6.8-7.5-4 .3-6.6 3-6.8 7.5z" fill="none" stroke="#F6F4EC" stroke-width="1.6" stroke-linecap="round"/><circle cx="20" cy="31" r="1.8" fill="#B77B53"/></svg>`;
-export const brand = (href = "#/", sub = "Ressources recommandées · M2 SIE") =>
+export const brand = (href = "/", sub = "Ressources recommandées · M2 SIE") =>
   `<a class="brand" href="${href}">${MARK}<span><b>${APP_NAME}</b><small>${sub}</small></span></a>`;
 
 export const ICON = {
