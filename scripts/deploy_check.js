@@ -27,7 +27,7 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 1. Accueil
   await pg.goto(BASE + "/#/", { waitUntil: "networkidle" });
-  ok("Page d'accueil", (await pg.title()).includes("Organic Intelligence") && (await pg.locator("h1").count()) > 0, await pg.title());
+  ok("Page d'accueil", (await pg.title()).includes("Repère") && (await pg.locator("h1").count()) > 0, await pg.title());
   await shot("01_accueil");
 
   // 2. Inscription avec consentement
@@ -44,7 +44,7 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
   await pg.click("#go"); await pg.waitForURL(/#\/app/, { timeout: 30000 });
   await pg.waitForSelector("[data-i]", { timeout: 60000 });
   const nRec = await pg.locator("[data-i]").count();
-  ok("Recommandations affichées", nRec >= 5, `${nRec} cartes`);
+  ok("Recommandations affichées (accueil : 3 premières)", nRec >= 3, `${nRec} sur l'accueil`);
   await shot("02_recommandations");
 
   // 4. Fiche ressource + feedback
@@ -60,10 +60,11 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
   await pg.click(".drawer .close").catch(() => {});
 
   // 5. Navigation étudiant
-  for (const [s, label] of [["history", "Historique"], ["catalog", "Catalogue"], ["progress", "Progression"], ["data", "Mes données"]]) {
+  for (const [s, label] of [["recos", "Mes recommandations"], ["history", "Mon historique"], ["catalog", "Catalogue"], ["data", "Mes données"]]) {
     await pg.goto(BASE + "/#/app/" + s); await pg.waitForTimeout(1500);
     let detail = "";
     if (s === "history") { const txt = await pg.locator("#hs").innerText(); detail = txt.length > 20 ? "consultation enregistrée" : "vide"; ok(label, txt.length > 20 && await noCrash(), detail); }
+    else if (s === "recos") { await pg.waitForSelector("#recs [data-i]", { timeout: 20000 }).catch(() => {}); const n = await pg.locator("#recs [data-i]").count(); ok(label, n >= 5 && await noCrash(), `${n} recommandations`); }
     else if (s === "catalog") { await pg.waitForSelector("#ct [data-id]", { timeout: 20000 }).catch(() => {}); const n = await pg.locator("#ct [data-id]").count(); ok(label, n > 0 && await noCrash(), `${n} ressources`); }
     else ok(label, await noCrash());
     await shot("04_" + s);
@@ -94,15 +95,15 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
   const lat = await pg.evaluate(async () => { const t = []; for (let i = 0; i < 20; i++) { const s = performance.now(); await fetch("/health"); t.push(performance.now() - s); } t.sort((a, b) => a - b); return { p50: t[10], p95: t[18] }; });
   ok("Aller-retour HTTP depuis le navigateur", true, `P50 ${lat.p50.toFixed(0)} ms · P95 ${lat.p95.toFixed(0)} ms (réseau inclus)`);
 
-  // 10. Observatoire administrateur
+  // 10. Espace administrateur (lecture seule : aucune ressource n'est modifiée)
   if (ADMIN_PW) {
     await pg.goto(BASE + "/#/admin"); await pg.waitForSelector("input[name=p]");
     await pg.fill("input[name=p]", ADMIN_PW); await pg.click("form button"); await pg.waitForTimeout(2500);
-    const sections = ["overview", "performance", "baseline", "diversity", "mmr", "causal", "impact", "cohorts", "ab", "api", "logs", "etl", "drift"];
+    const sections = ["overview", "resources", "students", "recommendations", "privacy"];
     let bad = [];
     for (const s of sections) { await pg.goto(BASE + "/#/admin/" + s); await pg.waitForTimeout(1800); if (!(await noCrash())) bad.push(s); await shot("05_admin_" + s); }
-    ok("Observatoire admin (13 sections)", bad.length === 0, bad.length ? "échec : " + bad.join(", ") : "toutes affichées");
-  } else ok("Observatoire admin", false, "ADMIN_PASSWORD non fourni : non testé");
+    ok("Espace administrateur (5 pages)", bad.length === 0, bad.length ? "échec : " + bad.join(", ") : "toutes affichées");
+  } else ok("Espace administrateur", false, "ADMIN_PASSWORD non fourni : non testé");
 
   // 11. Téléphone
   const m = await br.newContext({ ...devices["iPhone 13"] }); const mp = await m.newPage();

@@ -100,8 +100,12 @@ class RecService:
         with self.lock:
             self.epoch = db.get_setting("config_epoch", "0")
             self._checked = time.monotonic()
+            rev = db.get_setting("catalog_rev", "0")
+            if rev != getattr(self, "catalog_rev", rev):  # catalogue modifié depuis l'espace administrateur
+                self.store = ItemStore()
+            self.catalog_rev = rev
             v = db.get_setting("active_model_version", "m2sie_v0")
-            self.snap = Snapshot.load(v, self.store.n)
+            self.snap = Snapshot.load(v, self.store.n, self.store.ids)
             self.snap.version = v
             cfg = dict(MODEL_CFG)
             cfg["lambda"] = float(db.get_setting("lambda", MODEL_CFG["lambda"]))

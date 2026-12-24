@@ -133,7 +133,7 @@ def run_etl(trigger="manual", include_synthetic=None):
         promote = val["promote"]
         snap = {"version": version, "created": iso(), "parent": prev,
                 "trained_on": "réel + simulé" if include_synthetic else "réel (TN/TA)",
-                "pop_course": pop_c.tolist(), "pop_recent": pop_r.tolist(),
+                "pop_course": pop_c.tolist(), "pop_recent": pop_r.tolist(), "item_ids": svc.store.ids.tolist(),
                 "p75_user_opens": p75, "p95_item_opens": p95, "n_active_users": n_users,
                 "feature_store_version": svc.store.version, "catalog_version": svc.store.catalog_version,
                 "frozen_hyperparameters": {k: MODEL_CFG[k] for k in ("weights", "lambda", "h_cbf", "W_pop_recent", "eta", "n_cand")}}

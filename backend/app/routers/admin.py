@@ -8,6 +8,7 @@ from ..config import MODEL_CFG, OFFLINE, oulad_available
 from ..deps import admin
 from ..engine import service
 from ..etl import activate_version, run_etl
+from ..feature_store import TYPE_FR, load_catalog, save_catalog
 from ..monitoring import log_event
 
 router = APIRouter(prefix="/admin", dependencies=[Depends(admin)])
@@ -140,3 +141,120 @@ def simulate(body: Sim):
 def purge_simulation():
     from ..simulate import purge
     return purge()
+
+
+# ---------------------------------------------------------------------------- gestion (espace administrateur simplifié)
+# Comptes : l'administrateur ne voit ni identifiant de connexion (jamais stocké en clair), ni empreinte de mot de passe.
+@router.get("/students")
+def students(source: str = SRC):
+    rows = db.q("SELECT u.pseudo_id, u.alias, u.cohort, u.created_at, u.consent_version, u.consent_ts, "
+                "u.onboarding IS NOT NULL AS onboarded, "
+                "(SELECT COUNT(DISTINCT item_id) FROM events e WHERE e.pseudo_id=u.pseudo_id AND e.event_type='open') AS consulted, "
+                "(SELECT MAX(ts) FROM events e WHERE e.pseudo_id=u.pseudo_id) AS last_activity "
+                "FROM users u WHERE u.is_synthetic=? ORDER BY u.created_at DESC", (1 if source == "synthetic" else 0,))
+    for r in rows:
+        r["onboarded"] = bool(r["onboarded"])
+    return {"students": rows, "total": len(rows)}
+
+
+@router.get("/privacy")
+def privacy():
+    from .student import POLICY_VERSION
+    consents = db.q("SELECT consent_version AS version, COUNT(*) n FROM users WHERE is_synthetic=0 GROUP BY 1 ORDER BY 1")
+    return {"policy_version": POLICY_VERSION, "consents": consents,
+            "outdated_consents": sum(c["n"] for c in consents if c["version"] != POLICY_VERSION),
+            "erasures": db.q("SELECT ts, scope, rows_deleted FROM erasure_log ORDER BY id DESC LIMIT 200")}
+
+
+RES_TYPES = ("oucontent", "resource", "subpage", "url")  # les mini-quiz existants sont modifiables, pas créables ici
+
+
+class ResourceIn(BaseModel):
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field("", max_length=1000)
+    theme: str
+    activity_type: str
+    lang: str = Field(pattern="^(fr|en|ar)$")
+    week: int = Field(ge=1, le=20)
+    duration_min: int = Field(ge=1, le=600)
+    url: str | None = Field(None, max_length=500)
+    content: str | None = Field(None, max_length=20000)
+    source: str | None = Field(None, max_length=120)
+
+
+def _catalog():
+    return load_catalog()
+
+
+def _check(body: ResourceIn, cat, current_type=None):
+    if body.theme not in cat["themes"]:
+        raise HTTPException(422, "Thème inconnu")
+    if body.activity_type not in RES_TYPES and body.activity_type != current_type:
+        raise HTTPException(422, "Type de ressource non pris en charge")
+    if body.url and not body.url.startswith(("https://", "http://")):
+        raise HTTPException(422, "L'adresse doit commencer par http:// ou https://")
+    if body.activity_type != "quiz" and not (body.url or body.content):
+        raise HTTPException(422, "Indiquez une adresse ou un contenu")
+
+
+def _save(cat, action, item_id):
+    save_catalog(cat)
+    service().reload()
+    log_event("catalog_" + action, item=item_id, catalog_size=service().store.n)
+    return service().store
+
+
+def _fields(body: ResourceIn):
+    d = body.model_dump()
+    d["url"] = d["url"] or None
+    d["content"] = d["content"] or None
+    d["format"] = TYPE_FR.get(body.activity_type, body.activity_type)
+    return d
+
+
+@router.get("/resources")
+def list_resources():
+    cat = _catalog()
+    used = {r["item_id"]: r["n"] for r in db.q("SELECT item_id, COUNT(DISTINCT pseudo_id) n FROM events "
+                                               "WHERE event_type='open' AND is_synthetic=0 GROUP BY 1")}
+    res = [{k: v for k, v in r.items() if k != "quiz"} | {"n_questions": len(r.get("quiz") or []),
+                                                          "students": used.get(r["id"], 0)}
+           for r in sorted(cat["resources"], key=lambda r: r["id"])]
+    return {"resources": res, "themes": cat["themes"], "types": {t: TYPE_FR[t] for t in RES_TYPES},
+            "catalog_version": service().store.catalog_version}
+
+
+@router.post("/resources")
+def create_resource(body: ResourceIn):
+    cat = _catalog()
+    _check(body, cat)
+    new_id = max(int(r["id"]) for r in cat["resources"]) + 1
+    cat["resources"].append({"id": new_id, **_fields(body), "level": None, "quiz": None})
+    _save(cat, "create", new_id)
+    return {"id": new_id}
+
+
+@router.put("/resources/{item_id}")
+def update_resource(item_id: int, body: ResourceIn):
+    cat = _catalog()
+    r = next((r for r in cat["resources"] if int(r["id"]) == item_id), None)
+    if r is None:
+        raise HTTPException(404, "Ressource inconnue")
+    _check(body, cat, current_type=r["activity_type"])
+    if r["activity_type"] == "quiz" and body.activity_type != "quiz":
+        raise HTTPException(422, "Le type d'un mini-quiz ne peut pas être changé")
+    r.update(_fields(body))  # les questions d'un mini-quiz sont conservées
+    _save(cat, "update", item_id)
+    return {"id": item_id}
+
+
+@router.delete("/resources/{item_id}")
+def delete_resource(item_id: int):
+    cat = _catalog()
+    if not any(int(r["id"]) == item_id for r in cat["resources"]):
+        raise HTTPException(404, "Ressource inconnue")
+    if len(cat["resources"]) <= 10:
+        raise HTTPException(422, "Le catalogue doit garder au moins 10 ressources")
+    cat["resources"] = [r for r in cat["resources"] if int(r["id"]) != item_id]
+    _save(cat, "delete", item_id)
+    return {"deleted": item_id}

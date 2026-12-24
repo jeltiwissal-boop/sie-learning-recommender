@@ -39,10 +39,44 @@ def parse_ts(s):
     return datetime.fromisoformat(s)
 
 
+_BASE_IDS = None
+
+
+def base_catalog_ids():
+    """Identifiants du catalogue livré (fichier) : ordre de référence des instantanés antérieurs à `item_ids`."""
+    global _BASE_IDS
+    if _BASE_IDS is None:
+        with open(CATALOG_PATH, encoding="utf-8") as f:
+            _BASE_IDS = sorted(int(r["id"]) for r in json.load(f)["resources"])
+    return _BASE_IDS
+
+
+def load_catalog(path=CATALOG_PATH):
+    """Catalogue servi : la version modifiée depuis l'espace administrateur (conservée dans la base, donc
+    répliquée avec elle) si elle existe, sinon le fichier livré avec le projet."""
+    try:
+        raw = db.get_setting("catalog_json")
+    except Exception:  # base pas encore initialisée (scripts hors ligne)
+        raw = None
+    if raw:
+        return json.loads(raw)
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_catalog(cat: dict):
+    """Enregistre un catalogue modifié par l'administrateur et signale le changement à tous les workers."""
+    rev = int(db.get_setting("catalog_rev", 0) or 0) + 1
+    base = str(cat.get("catalog_version", "m2sie_catalog_v1")).split("+")[0]
+    cat = {**cat, "catalog_version": f"{base}+admin{rev}"}
+    db.set_setting("catalog_json", json.dumps(cat, ensure_ascii=False))
+    db.set_setting("catalog_rev", rev)
+    return cat
+
+
 class ItemStore:
-    def __init__(self, path=CATALOG_PATH):
-        with open(path, encoding="utf-8") as f:
-            cat = json.load(f)
+    def __init__(self, path=CATALOG_PATH, data=None):
+        cat = data or load_catalog(path)
         self.catalog_version = cat["catalog_version"]
         self.course = cat["course"]
         self.themes = cat["themes"]
@@ -96,7 +130,9 @@ class ItemStore:
 class Snapshot:
     """Instantané hors ligne du Feature Store, produit par l'ETL pour une version de modèle."""
 
-    def __init__(self, n, data=None):
+    def __init__(self, n, data=None, ids=None):
+        """`ids` : identifiants du catalogue servi. Les popularités sont réalignées par identifiant quand le
+        catalogue a changé depuis l'entraînement (ressource ajoutée : popularité nulle, donc « nouvel item »)."""
         data = data or {}
         self.version = data.get("version", "m2sie_v0")
         self.pop_course = np.array(data.get("pop_course", [0.0] * n), dtype=np.float64)
@@ -106,15 +142,24 @@ class Snapshot:
         self.n_active_users = int(data.get("n_active_users", 0))
         self.trained_on = data.get("trained_on", "aucune interaction")
         self.created = data.get("created")
-        if len(self.pop_course) != n:  # catalogue modifié : on réaligne
+        src_ids = data.get("item_ids")
+        if src_ids is None and len(self.pop_course) == len(base_catalog_ids()):
+            src_ids = base_catalog_ids()
+        if ids is not None and src_ids is not None and len(src_ids) == len(self.pop_course) \
+                and list(map(int, src_ids)) != list(map(int, ids)):
+            pos = {int(i): j for j, i in enumerate(src_ids)}
+            take = [pos.get(int(i)) for i in ids]
+            self.pop_course = np.array([self.pop_course[j] if j is not None else 0.0 for j in take])
+            self.pop_recent = np.array([self.pop_recent[j] if j is not None else 0.0 for j in take])
+        if len(self.pop_course) != n:  # catalogue modifié sans correspondance possible : on réaligne
             self.pop_course = np.zeros(n)
             self.pop_recent = np.zeros(n)
 
     @staticmethod
-    def load(version, n):
+    def load(version, n, ids=None):
         p = LIVE_DIR / f"{version}.json"
         if p.exists():
-            return Snapshot(n, json.loads(p.read_text(encoding="utf-8")))
+            return Snapshot(n, json.loads(p.read_text(encoding="utf-8")), ids)
         # Disque éphémère (ex. Render) : le fichier a disparu mais la base (restaurée) en garde une copie.
         try:
             r = db.q1("SELECT snapshot_json FROM model_versions WHERE version=?", (version,))
@@ -126,7 +171,7 @@ class Snapshot:
                 p.write_text(r["snapshot_json"], encoding="utf-8")
             except OSError:
                 pass
-            return Snapshot(n, data)
+            return Snapshot(n, data, ids)
         return Snapshot(n)
 
 

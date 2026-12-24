@@ -74,7 +74,7 @@ def backtest(store, include_synthetic, parent_version, learn_fn, holdout_days=No
 
     comp = learn_fn(cut_day, cut_dt)
     cand = Snapshot(store.n, {"version": "candidat (backtest)", **comp})
-    parent = Snapshot.load(parent_version, store.n)
+    parent = Snapshot.load(parent_version, store.n, store.ids)
     v0 = Snapshot(store.n)
     cfg = dict(MODEL_CFG)
     cfg["lambda"] = float(db.get_setting("lambda", MODEL_CFG["lambda"]))

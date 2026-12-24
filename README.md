@@ -51,10 +51,10 @@ Ouvrir **http://localhost:8000** :
 
 | URL | Contenu |
 |---|---|
-| `/#/` | page d'accueil (chiffres réels du modèle) |
-| `/#/join` | consentement Loi 09-08 → inscription → questionnaire initial |
-| `/#/app` | espace étudiant : écosystème de recommandations |
-| `/#/admin` | **Observatoire** (mot de passe `ADMIN_PASSWORD`) |
+| `/#/` | page d'accueil de **Repère** (présentation courte) |
+| `/#/join` | consentement Loi 09-08 → inscription → préférences (cohorte, thèmes, formats, langues) |
+| `/#/app` | espace étudiant : Accueil · Mes recommandations · Catalogue · Mon historique · Mes données |
+| `/#/admin` | espace enseignant (mot de passe `ADMIN_PASSWORD`) |
 | `/docs` | documentation OpenAPI interactive |
 
 Le frontend est servi par FastAPI (modules ES natifs, aucune étape de build).
@@ -87,7 +87,7 @@ pip install -r requirements-dev.txt
 python -m pytest -q tests
 ```
 
-31 tests automatisés, base temporaire isolée, secrets de test :
+36 tests automatisés, base temporaire isolée, secrets de test :
 
 - `test_api.py` : contrat de l'API, exclusion des ressources consultées ou jugées « pas utile », cache et invalidation, validation des feedbacks, quiz, mode OULAD explicite (503 si artefacts absents : jamais de moteur de substitution) ;
 - `test_privacy.py` : consentement obligatoire et versionné, aucun identifiant ni mot de passe en clair en base, export, effacement en cascade (journal d'effacement sans pseudonyme), protection des routes admin ;
@@ -111,8 +111,8 @@ organic-intelligence/
 │   ├── analytics.py       métriques en ligne, A/B, équité, impact, dérive, simulation MMR
 │   ├── monitoring.py      journaux JSON + tampon de latences
 │   ├── simulate.py        agents synthétiques (option §3.2), toujours is_synthetic = 1
-│   └── routers/           core (API publique), student (LMS, droits), admin (observatoire)
-├── frontend/              SPA : landing, LMS étudiant, Observatoire (graphiques SVG sur mesure)
+│   └── routers/           core (API publique), student (espace étudiant, droits), admin (espace enseignant)
+├── frontend/              SPA : accueil, espace étudiant, espace enseignant (sans étape de build)
 ├── artifacts/             config.json, offline_summary.json, loi_09_08_cadrage.json (+ artefacts OULAD)
 ├── data/                  catalog_m2sie.json, oulad/ (CSV OULAD), organic.db (créée au démarrage)
 ├── ml/                    notebook, validate_oulad.py, build_artifacts.py
@@ -135,7 +135,7 @@ organic-intelligence/
 Les hyperparamètres (poids, λ, h, W, n_cand, η, σ_c) sont **figés** par la validation hors ligne. L'ETL réapprend
 périodiquement, sur les interactions consenties, les composantes apprises du moteur : popularité par cours,
 popularité récente W = 7 j, seuils P75 / P95 du piège du clic. Chaque cycle publie une version `m2sie_vN`
-(instantané JSON + ligne `model_versions` avec la dérive mesurée), activable et réversible depuis l'Observatoire.
+(instantané JSON + ligne `model_versions` avec la dérive mesurée), activable et réversible depuis l'espace enseignant (page Recommandations).
 
 ## 5. Données OULAD et régénération des artefacts du notebook
 
@@ -181,7 +181,7 @@ une **version séparée** `artifacts/offline_summary_enriched.json` contenant :
 
 - `_meta` : empreinte SHA-256 du résumé original, versions des bibliothèques, date ;
 - `_sources` : pour chaque section, la variable du notebook et le calcul appliqué (renommage, sélection, arrondi) ;
-- `unavailable` : indicateurs que le notebook ne produit pas — affichés « indisponibles » dans l'Observatoire, jamais estimés.
+- `unavailable` : indicateurs que le notebook ne produit pas — signalés « indisponibles » dans l'API et le rapport, jamais estimés.
 
 La plateforme charge la version enrichie si elle existe, sinon l'original (`backend/app/config.py`, `OFFLINE_FILE`).
 
@@ -189,7 +189,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 
 | Source | Marquage | Où elle apparaît |
 |---|---|---|
-| **Benchmark public OULAD** | hors base, `artifacts/` | sections « hors ligne » de l'Observatoire, rejeu `oulad-*` |
+| **Benchmark public OULAD** | hors base, `artifacts/` | API `/admin/offline` et `/model/card`, rejeu `oulad-*` |
 | **Terrain authentique TN/TA** | `is_synthetic = 0` | vue « Réel · TN/TA » (par défaut) |
 | **Agents simulés** (démonstration, tests de charge) | `is_synthetic = 1`, pseudonymes `sim_*` | vue « Simulé · agents » uniquement, bandeau d'avertissement, purgeables |
 
@@ -197,7 +197,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 - L'ETL planifié s'entraîne sur le réel seul (`ETL_INCLUDE_SYNTHETIC=false`) ; l'inclusion du simulé est une action
   manuelle explicite, tracée dans la version (`trained_on`).
 - Les appels administrateur (inspection, tests de charge) ne créent **jamais** d'exposition.
-- Avant la collecte terrain : purger le simulé (Observatoire → ETL → « Purger les données simulées »).
+- Avant la collecte terrain : purger le simulé (espace enseignant → Recommandations → « Supprimer les données simulées »).
 
 ## 7. Cadre éthique — Loi marocaine 09-08
 
@@ -217,7 +217,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 | HTTP, uvicorn 4 workers, 32 connexions | **P95 41,3 ms** |
 | HTTP, conteneur Docker, 16 connexions, 30 % sans cache | 876 req/s · **P95 33,4 ms** · sans cache P95 39,3 ms · 0 erreur |
 | Référence notebook (en processus, OULAD) | P95 2,64 ms avec historique, 3,95 ms cold-start |
-| Parcours navigateur (Playwright) | consentement → inscription → onboarding → recommandations → note / utile → progression / historique / catalogue / données → 13 sections de l'Observatoire (réel puis simulé) → λ MMR → ETL → test de charge : **0 erreur JavaScript, 0 réponse 5xx** |
+| Parcours navigateur (Playwright) | consentement → inscription → onboarding → recommandations → note / utile → progression / historique / catalogue / données → espace enseignant (réel puis simulé) → λ MMR → ETL → test de charge : **0 erreur JavaScript, 0 réponse 5xx** (validation de l'ancienne interface ; l'interface actuelle est vérifiée par `scripts/deploy_check.js`) |
 
 Avec **un seul** worker, la latence croît linéairement avec la concurrence (≈ 1,8 ms de calcul par requête, sérialisé par
 le GIL) : P95 2 ms à 1 connexion, 25 ms à 8, ~100 ms à 16. Déployer avec `WEB_CONCURRENCY` ≈ nombre de cœurs.
@@ -228,16 +228,29 @@ Test de charge sur votre déploiement :
 python scripts/load_test.py --base http://localhost:8000 --admin-password "$ADMIN_PASSWORD" --requests 2000 --concurrency 16
 ```
 
-## 9. Observatoire (tableau de bord administrateur)
+## 9. Interface (nom affiché : Repère)
 
-13 sections, chacune connectée aux données (bascule **Réel / Simulé** permanente) :
-Vue d'ensemble (cibles 20–30 participants, 150–250 interactions) · Performance du modèle (Prec / Recall / nDCG / HR / MRR
-hors ligne avec IC bootstrap, et en ligne par variante) · Baseline vs Hybride (tests de Wilcoxon-Holm, ablation) ·
-Couverture / Nouveauté / ILD · **MMR Control Center** (curseur λ qui recalcule en direct les listes de la population,
-courbes du notebook, application en production propagée à tous les workers) · Causalité & carte du modèle (forêt PSM avec
-contrôle négatif) · Impact éducatif · TN vs TA (equal opportunity, statistical parity) · A/B testing (Welch, Cohen d, SRM) ·
-API Monitoring (histogramme, test de charge depuis le navigateur) · Journal des interactions · ETL & versions ·
-Dérive (PSI, KS, mix des types).
+L'interface a été simplifiée pour un usage universitaire : une couleur (bleu), une police, une navigation latérale courte,
+aucun graphique ni indicateur technique côté étudiant. Le moteur, les données et les résultats ne changent pas.
+
+**Espace étudiant** — Accueil (3 premières recommandations), Mes recommandations (les 10, chacune avec une raison courte),
+Catalogue (par thème, filtre par type), Mon historique (une ligne par ressource consultée), Mes données (préférences,
+consentement, export, effacement de l'historique, suppression du compte). La raison affichée découle des contributions
+réellement calculées par le moteur pour chaque ressource : « Populaire dans ton cours » (popularité récente dominante),
+« En lien avec tes centres d'intérêt » / « Proche de ce que tu consultes » (similarité de contenu dominante, sans ou avec
+historique), « Pour varier tes lectures » (choix de diversification MMR) ; la phrase complète du moteur est dans la fiche.
+
+**Espace enseignant** — Vue d'ensemble (4 repères, état de la plateforme) · Ressources (consulter, ajouter, modifier,
+supprimer ; le catalogue modifié est conservé dans la base, donc répliqué avec elle, et le moteur est reconstruit
+aussitôt ; les popularités existantes sont réalignées par identifiant, une ressource ajoutée part sans popularité) ·
+Étudiants (alias, pseudonyme, cohorte, consentement, activité ; ni identifiant ni mot de passe) · Recommandations (état
+du moteur, dernières listes servies, mise à jour et choix de la version, données de démonstration) · Données et
+confidentialité (versions de consentement acceptées, registre des effacements sans pseudonyme). Bascule **Réel / Simulé**
+partout où des données d'usage sont affichées.
+
+Les métriques scientifiques détaillées (performance, A/B, équité, causalité, dérive, MMR) ne sont plus affichées dans
+l'interface : elles restent dans le notebook, le rapport et l'API (`/admin/metrics`, `/admin/performance`,
+`/admin/abtest`, `/admin/impact`, `/admin/drift`, `/admin/mmr`, `/model/card`).
 
 Les métriques en ligne utilisent comme vérité les consultations postérieures à l'exposition (7 jours ; pertinence
 graduée : 1 ouverture, 2 terminée / utile / quiz, 3 note ≥ 4). Avec 20 à 30 participants, seules des différences de
@@ -269,7 +282,7 @@ grande taille sont détectables : l'interface le rappelle.
 
 | Livrable | Où | Ce qui est fait |
 |---|---|---|
-| **S4.1** Dashboard admin temps réel | Observatoire, `GET /admin/pulse` | « Pouls » toutes les 4 s (empreinte : dernier événement, exposition, ETL, inscrits, version, λ) ; la section affichée se recharge dès qu'une donnée change ; activité des 5 dernières minutes dans la barre du haut. |
+| **S4.1** Dashboard admin temps réel | Espace enseignant → Vue d'ensemble, `GET /admin/pulse` | « Pouls » toutes les 5 s (empreinte : dernier événement, exposition, ETL, inscrits, version, λ) ; la vue d'ensemble se recharge dès qu'une donnée change. Les tableaux détaillés restent accessibles par l'API. |
 | **S4.2** A/B test + équité | sections A/B et TN vs TA | Welch + **Holm** sur les 4 métriques, **IC bootstrap** de B − A, **effet minimal détectable**, effet de B **par cohorte** TN / TA ; équité TN − TA par étudiant avec IC bootstrap et **test de permutation**. A/B plutôt que bandit : justification affichée (puissance, estimation non biaisée). |
 | **S4.3** Ré-entraînement sur données terrain | `backend/app/validation.py`, section ETL | Chaque cycle ETL réapprend popularités et seuils du piège du clic, puis **backtest temporel** (coupure J − 3, vérité = consultations **spontanées** du catalogue, pour éviter le biais d'exposition) contre la version active et v0 ; la version **rejetée** si l'IC95 de Δ nDCG@10 est entièrement négatif (enregistrée, non activée) ; « promue sans validation » si < 5 étudiants évaluables. |
 | **S4.4** Rapport 10–15 p. et carte du modèle | `docs/rapport/rapport_S4.pdf`, `docs/MODEL_CARD.md` | Générés par `python scripts/build_report.py --db data/organic.db` à partir des résultats réels (résumé enrichi, mesures de charge, base terrain réelle, pytest). Sans participation réelle, la section terrain l'indique et ne rapporte aucun chiffre. |
@@ -355,7 +368,9 @@ dans le volume (ne pas mettre à l'échelle horizontalement sans migrer vers Pos
 | POST | `/quiz/{id}/submit` | mini-quiz noté |
 | GET | `/me/history` · `/me/progress` · `/me/export` | historique, progression, droit d'accès |
 | POST/DELETE | `/me/reset-history` · `/me` | effacement |
-| GET | `/admin/metrics` · `overview` · `performance` · `impact` · `abtest` · `api` · `logs` · `etl` · `drift` · `offline` · `mmr?lam=` | Observatoire (`?source=real|synthetic`) |
+| GET | `/admin/metrics` · `overview` · `performance` · `impact` · `abtest` · `api` · `logs` · `etl` · `drift` · `offline` · `mmr?lam=` | Pilotage et métriques (`?source=real|synthetic`) |
+| GET | `/admin/students?source=` · `/admin/privacy` | Comptes pseudonymisés (sans identifiant ni mot de passe) · consentements et registre des effacements |
+| GET · POST · PUT · DELETE | `/admin/resources` · `/admin/resources/{id}` | Gestion du catalogue (le moteur est reconstruit à chaque modification) |
 | POST | `/admin/mmr/apply` · `/admin/etl/run` · `/admin/model/activate` · `/admin/simulate` | pilotage |
 | DELETE | `/admin/simulate` | purge du simulé |
 

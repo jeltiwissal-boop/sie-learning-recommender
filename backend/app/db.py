@@ -109,7 +109,7 @@ def get_setting(key, default=None):
     return r["value"] if r else default
 
 
-SERVING_KEYS = {"lambda", "active_model_version"}
+SERVING_KEYS = {"lambda", "active_model_version", "catalog_rev"}
 
 
 def set_setting(key, value):
