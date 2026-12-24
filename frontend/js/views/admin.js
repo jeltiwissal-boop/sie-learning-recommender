@@ -95,7 +95,7 @@ async function resources(el) {
   let theme = "", q = "";
   const draw = () => {
     const rows = r.resources.filter((x) => (!theme || x.theme === theme) && (!q || x.title.toLowerCase().includes(q)));
-    $("#rt").innerHTML = rows.map((x) => `<tr><td><span class="t">${esc(x.title)}</span><span class="meta">${esc(x.activity_type === "quiz" ? "Mini-quiz" : r.types[x.activity_type] || x.activity_type)} · <bdi>${LANG[x.lang] || x.lang}</bdi> · ${x.duration_min} min</span></td><td>${esc(r.themes[x.theme] || x.theme)}</td><td class="n">${x.students}</td>
+    $("#rt").innerHTML = rows.map((x) => `<tr><td><span class="t" dir="auto">${esc(x.title)}</span><span class="meta">${esc(x.activity_type === "quiz" ? "Mini-quiz" : r.types[x.activity_type] || x.activity_type)} · <bdi>${LANG[x.lang] || x.lang}</bdi> · ${x.duration_min} min</span></td><td>${esc(r.themes[x.theme] || x.theme)}</td><td class="n">${x.students}</td>
       <td class="actions"><button class="linkbtn" data-edit="${x.id}">Modifier</button><button class="linkbtn del" data-del="${x.id}">Supprimer</button></td></tr>`).join("") || `<tr><td colspan="4" class="muted">Aucune ressource.</td></tr>`;
     $("#count").textContent = `${rows.length} ressource${rows.length > 1 ? "s" : ""}`;
     $$("[data-edit]").forEach((b) => (b.onclick = () => form(r.resources.find((x) => x.id === +b.dataset.edit))));
@@ -188,7 +188,7 @@ async function recommendations(el) {
         <tr><th>Ressources au catalogue</th><td>${h.catalog_size}</td></tr>
       </tbody></table></section>
     <section class="block"><div class="section-head"><h2 class="section-title">Dernières recommandations servies</h2>${srcSwitch()}</div>${synNote()}
-      ${lists.length ? `<ul class="plain">${lists.map((l) => `<li><p class="meta">${when(l.ts)} · étudiant ${short(l.pid)} · ${l.items.length} ressources · ${esc(l.version)}</p><p>${l.items.sort((a, b) => a.rank - b.rank).slice(0, 3).map((i) => `${i.rank}. ${esc(i.title || "ressource supprimée")}`).join(" &nbsp;·&nbsp; ")}${l.items.length > 3 ? " …" : ""}</p></li>`).join("")}</ul>`
+      ${lists.length ? `<ul class="plain">${lists.map((l) => `<li><p class="meta">${when(l.ts)} · étudiant ${short(l.pid)} · ${l.items.length} ressources · ${esc(l.version)}</p><p>${l.items.sort((a, b) => a.rank - b.rank).slice(0, 3).map((i) => `${i.rank}. <bdi>${esc(i.title || "ressource supprimée")}</bdi>`).join(" &nbsp;·&nbsp; ")}${l.items.length > 3 ? " …" : ""}</p></li>`).join("")}</ul>`
       : `<p class="muted">Aucune recommandation servie pour l'instant.</p>`}</section>
     <section class="block"><h2 class="section-title">Mise à jour du modèle</h2>
       <p>Le modèle est réentraîné automatiquement à partir des nouvelles interactions, puis contrôlé avant d'être servi. Vous pouvez aussi lancer une mise à jour maintenant.</p>
