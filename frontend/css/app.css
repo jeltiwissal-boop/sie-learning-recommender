@@ -1,4 +1,4 @@
-/* REPÈRE — feuille de style sobre (accueil, espace étudiant, espace enseignant).
+/* LEARNIFY — feuille de style sobre (accueil, espace étudiant, espace enseignant).
    Une couleur d'accent : bleu #2251CC sur fond clair. Une seule police : Instrument Sans. */
 @font-face { font-family: "Instrument Sans"; src: url("../fonts/instrument-sans-latin-wght-normal.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
 

@@ -1,4 +1,4 @@
-"""Repère (projet Organic Intelligence) — API FastAPI (S3) : recommandation hybride éducative M2 SIE."""
+"""Learnify (projet Organic Intelligence) — API FastAPI (S3) : recommandation hybride éducative M2 SIE."""
 import time
 from contextlib import asynccontextmanager
 
@@ -20,7 +20,7 @@ async def lifespan(_app):
     yield
 
 
-app = FastAPI(lifespan=lifespan, title="Repère — API de recommandation éducative (M2 SIE)",
+app = FastAPI(lifespan=lifespan, title="Learnify — API de recommandation éducative (M2 SIE)",
               version="1.0.0", description="M2 SIE · ENS Meknès · Piste 5 (hybride causal désactivé η=0, MMR λ=0,7)")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 

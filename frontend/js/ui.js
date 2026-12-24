@@ -4,7 +4,7 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Nom de la plateforme : à changer ici seulement (et dans index.html pour l'onglet du navigateur).
-export const APP_NAME = "Repère";
+export const APP_NAME = "Learnify";
 // Logo : un carré bleu et une liste classée (la première ligne, mise en avant, est la ressource recommandée).
 export const MARK = `<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#2251CC"/><circle cx="12" cy="13" r="3" fill="#fff"/><rect x="18" y="11" width="13" height="4" rx="2" fill="#fff"/><rect x="9" y="19" width="22" height="3" rx="1.5" fill="#fff" opacity=".55"/><rect x="9" y="26" width="16" height="3" rx="1.5" fill="#fff" opacity=".55"/></svg>`;
 export const brand = (href = "#/", sub = "Ressources recommandées · M2 SIE") =>

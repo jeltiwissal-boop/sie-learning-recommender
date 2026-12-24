@@ -27,7 +27,7 @@ const ok = (name, cond, detail = "") => { results.push({ name, ok: !!cond, detai
 
   // 1. Accueil
   await pg.goto(BASE + "/#/", { waitUntil: "networkidle" });
-  ok("Page d'accueil", (await pg.title()).includes("Repère") && (await pg.locator("h1").count()) > 0, await pg.title());
+  ok("Page d'accueil", (await pg.title()).includes("Learnify") && (await pg.locator("h1").count()) > 0, await pg.title());
   await shot("01_accueil");
 
   // 2. Inscription avec consentement

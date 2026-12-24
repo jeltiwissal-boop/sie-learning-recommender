@@ -51,7 +51,7 @@ Ouvrir **http://localhost:8000** :
 
 | URL | Contenu |
 |---|---|
-| `/#/` | page d'accueil de **Repère** (présentation courte) |
+| `/#/` | page d'accueil de **Learnify** (présentation courte) |
 | `/#/join` | consentement Loi 09-08 → inscription → préférences (cohorte, thèmes, formats, langues) |
 | `/#/app` | espace étudiant : Accueil · Mes recommandations · Catalogue · Mon historique · Mes données |
 | `/#/admin` | espace enseignant (mot de passe `ADMIN_PASSWORD`) |
@@ -228,7 +228,7 @@ Test de charge sur votre déploiement :
 python scripts/load_test.py --base http://localhost:8000 --admin-password "$ADMIN_PASSWORD" --requests 2000 --concurrency 16
 ```
 
-## 9. Interface (nom affiché : Repère)
+## 9. Interface (nom affiché : Learnify)
 
 L'interface a été simplifiée pour un usage universitaire : une couleur (bleu), une police, une navigation latérale courte,
 aucun graphique ni indicateur technique côté étudiant. Le moteur, les données et les résultats ne changent pas.
