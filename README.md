@@ -230,7 +230,7 @@ python scripts/load_test.py --base http://localhost:8000 --admin-password "$ADMI
 
 ## 9. Interface (nom affiché : Learnify)
 
-L'interface a été simplifiée pour un usage universitaire : une couleur (bleu), une police, une navigation latérale courte,
+L'interface a été simplifiée pour un usage universitaire : la palette d'origine du projet (vert forêt, ivoire, sauge, cuivre) et son logo, une police, une navigation latérale courte,
 aucun graphique ni indicateur technique côté étudiant. Le moteur, les données et les résultats ne changent pas.
 
 **Espace étudiant** — Accueil (3 premières recommandations), Mes recommandations (les 10, chacune avec une raison courte),
