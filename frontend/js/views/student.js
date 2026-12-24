@@ -2,7 +2,7 @@
 // Les recommandations viennent toujours du moteur (/recommend) ; les explications reprennent les signaux
 // qui ont réellement compté dans le score (popularité récente, proximité de contenu, diversité).
 import { api, beacon, session } from "../api.js";
-import { brand, esc, $, $$, LANG, ICON, toast, modal } from "../ui.js";
+import { brand, footer, esc, $, $$, LANG, ICON, toast, modal } from "../ui.js";
 
 let current = null; // ressource ouverte : {id, t0, rec_id, rank}
 
@@ -21,7 +21,7 @@ function shell(root, active, title, inner) {
       <nav>${NAV.map(([k, l]) => `<a href="#/${k === "app" ? "app" : "app/" + k}" class="${active === k ? "on" : ""}">${l}</a>`).join("")}</nav>
       <a href="#/" id="logout" class="logout">Se déconnecter</a>
     </aside>
-    <main class="page"><h1 class="page-title">${title}</h1>${inner}</main>
+    <main class="page"><h1 class="page-title">${title}</h1>${inner}${footer()}</main>
   </div>
   <div class="scrim" id="scrim"></div><aside class="drawer" id="drawer"></aside>`;
   $("#logout").onclick = (e) => { e.preventDefault(); closeDrawer(); session.clear(); location.hash = "#/"; };

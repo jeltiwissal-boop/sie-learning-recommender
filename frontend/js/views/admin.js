@@ -3,7 +3,7 @@
 // Les résultats scientifiques détaillés (métriques, A/B, causalité, dérive) restent dans le notebook, le rapport
 // et l'API (/admin/metrics, /admin/performance…) : ils ne sont plus affichés ici.
 import { api, session } from "../api.js";
-import { brand, esc, $, $$, LANG, toast, modal } from "../ui.js";
+import { brand, footer, esc, $, $$, LANG, toast, modal } from "../ui.js";
 
 const PAGES = [
   ["overview", "Vue d'ensemble"],
@@ -41,7 +41,7 @@ export async function admin(root, page = "overview") {
     <aside class="side-nav">${brand("#/admin/overview", "Espace enseignant")}
       <nav>${PAGES.map(([k, l]) => `<a href="#/admin/${k}" class="${k === page ? "on" : ""}">${l}</a>`).join("")}</nav>
       <a href="#/" id="alogout" class="logout">Se déconnecter</a></aside>
-    <main class="page"><h1 class="page-title">${title}</h1><div id="sec" class="loading">Chargement…</div></main></div>`;
+    <main class="page"><h1 class="page-title">${title}</h1><div id="sec" class="loading">Chargement…</div>${footer()}</main></div>`;
   $("#alogout").onclick = () => session.clearAdmin();
   const el = $("#sec");
   try { await VIEWS[page](el); el.classList.remove("loading"); }

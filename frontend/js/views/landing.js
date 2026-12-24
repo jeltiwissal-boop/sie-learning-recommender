@@ -1,6 +1,6 @@
 // Page d'accueil publique : une phrase, deux boutons, trois étapes.
 import { session } from "../api.js";
-import { brand, APP_NAME } from "../ui.js";
+import { brand, footer, APP_NAME } from "../ui.js";
 
 export async function landing(root) {
   const s = session.get();
@@ -20,9 +20,6 @@ export async function landing(root) {
       <li><span>2</span><div><b>Tu reçois tes recommandations</b><p>Une courte liste, avec la raison de chaque choix.</p></div></li>
       <li><span>3</span><div><b>Tu gardes la main sur tes données</b><p>Consentement explicite, export et suppression à tout moment.</p></div></li>
     </ol>
-    <footer class="foot">
-      <span>Mini-projet M2 SIE · ENS Meknès, Université Moulay Ismaïl · 2026–2027</span>
-      <a href="#/admin">Espace enseignant</a>
-    </footer>
+    ${footer(`<p><a href="#/admin">Espace enseignant</a></p>`)}
   </div>`;
 }
