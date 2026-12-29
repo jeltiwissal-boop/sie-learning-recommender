@@ -73,7 +73,7 @@ function bindRecs(list, rec) {
 export async function home(root) {
   const me = await currentUser();
   if (!me) return;
-  shell(root, "app", `Bonjour, ${esc(me.alias)}`, `<p class="intro">Voici quelques ressources choisies pour toi. Clique sur l'une d'elles pour l'ouvrir.</p><div id="home" class="loading">Chargement…</div>`);
+  shell(root, "app", "Bonjour", `<p class="intro">Voici quelques ressources choisies pour toi. Clique sur l'une d'elles pour l'ouvrir.</p><div id="home" class="loading">Chargement…</div>`);
   const [rec, hist, prog] = await Promise.all([api(`/recommend/${me.user_id}?k=10`), api("/me/history"), api("/me/progress")]);
   const R = rec.recommendations;
   const seen = [], ids = new Set();
