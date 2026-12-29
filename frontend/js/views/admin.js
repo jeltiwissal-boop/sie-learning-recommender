@@ -166,13 +166,13 @@ async function resources(el) {
   draw();
 }
 
-/* 3. Étudiants : comptes pseudonymisés, sans identifiant ni mot de passe */
+/* 3. Étudiants : identifiant choisi (si l'étudiant l'a accepté), alias, pseudonyme ; jamais de mot de passe */
 async function students(el) {
   const r = await A(`/admin/students?source=${src()}`);
   el.innerHTML = `${srcSwitch()}${synNote()}
-    <p class="muted">${r.total} compte${r.total > 1 ? "s" : ""}. Les étudiants apparaissent sous un pseudonyme et un alias : l'identifiant de connexion n'est jamais enregistré en clair et les mots de passe ne sont pas consultables.</p>
-    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Alias</th><th>Pseudonyme</th><th>Cohorte</th><th>Inscription</th><th>Consentement</th><th class="n">Ressources ouvertes</th><th>Dernière activité</th></tr></thead>
-    <tbody>${r.students.map((s) => `<tr><td>${esc(s.alias)}</td><td class="mono">${short(s.pseudo_id)}</td><td>${esc(s.cohort || (s.onboarded ? "—" : "préférences non remplies"))}</td><td>${day(s.created_at)}</td><td>v${esc(s.consent_version)} · ${day(s.consent_ts)}</td><td class="n">${s.consulted}</td><td>${s.last_activity ? when(s.last_activity) : "—"}</td></tr>`).join("") || `<tr><td colspan="7" class="muted">Aucun compte.</td></tr>`}</tbody></table></div>`;
+    <p class="muted">${r.total} compte${r.total > 1 ? "s" : ""}. L'identifiant choisi n'apparaît que si l'étudiant a accepté qu'il soit visible (notice 2.0) ; sinon, il reste sous son alias et son pseudonyme. Les mots de passe ne sont pas consultables.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Identifiant</th><th>Alias</th><th>Pseudonyme</th><th>Cohorte</th><th>Inscription</th><th>Consentement</th><th class="n">Ressources ouvertes</th><th>Dernière activité</th></tr></thead>
+    <tbody>${r.students.map((s) => `<tr><td>${s.display_name ? `<b>${esc(s.display_name)}</b>` : `<span class="muted">non communiqué</span>`}</td><td>${esc(s.alias)}</td><td class="mono">${short(s.pseudo_id)}</td><td>${esc(s.cohort || (s.onboarded ? "—" : "préférences non remplies"))}</td><td>${day(s.created_at)}</td><td>v${esc(s.consent_version)} · ${day(s.consent_ts)}</td><td class="n">${s.consulted}</td><td>${s.last_activity ? when(s.last_activity) : "—"}</td></tr>`).join("") || `<tr><td colspan="8" class="muted">Aucun compte.</td></tr>`}</tbody></table></div>`;
   bindSwitch(() => students(el));
 }
 

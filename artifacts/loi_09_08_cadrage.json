@@ -1,10 +1,11 @@
 {
   "loi": "Loi marocaine n° 09-08 (protection des données à caractère personnel)",
-  "policy_version": "1.0",
+  "policy_version": "2.0",
   "finalite": "Recommandation pédagogique personnalisée et évaluation académique M2 SIE (TN/TA)",
   "duree_conservation": "Durée du module M2 SIE (suppression/archivage anonymisé après soutenance)",
   "donnees_collectees_minimales": [
     "pseudo_id (HMAC-SHA256 salé)",
+    "identifiant choisi (prénom ou pseudo), en clair, uniquement si l'étudiant accepte qu'il soit visible par l'administrateur",
     "cohort (TN|TA)",
     "code_module",
     "preferred_types",
@@ -26,7 +27,10 @@
   ],
   "droits_garantis": [
     "Consentement éclairé préalable et bloquant",
-    "Pseudonymisation cryptographique HMAC-SHA256 salée",
+    "Pseudonymisation cryptographique HMAC-SHA256 salée de la clé interne ; l'identifiant choisi n'est affiché à l'administrateur qu'avec l'accord de l'étudiant",
+    "Droit de retirer à tout moment l'affichage de l'identifiant (retour au pseudonyme)",
     "Réinitialisation et droit à l'effacement en cascade"
-  ]
+  ],
+  "identifiant_visible": "Avec ton accord, l'identifiant que tu as choisi (par exemple ton prénom) est enregistré en clair et affiché à l'administrateur dans la liste des étudiants, pour le suivi pédagogique du module. Il ne doit être ni un e-mail ni un numéro CNE/Apogée. Sans ton accord, tu restes sous ton pseudonyme. Tu peux changer d'avis à tout moment dans « Mes données ».",
+  "sauvegardes": "La base est sauvegardée en continu (Backblaze B2, Union européenne) ; après une suppression de compte, les données peuvent subsister dans ces sauvegardes au plus 7 jours avant leur effacement automatique."
 }

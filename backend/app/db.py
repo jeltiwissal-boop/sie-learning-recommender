@@ -104,6 +104,9 @@ def init_db():
             c.execute("ALTER TABLE model_versions ADD COLUMN validation TEXT")
         if "snapshot_json" not in cols:  # copie du snapshot dans la base : survit à un disque éphémère (Render)
             c.execute("ALTER TABLE model_versions ADD COLUMN snapshot_json TEXT")
+        if "display_name" not in {r[1] for r in c.execute("PRAGMA table_info(users)")}:
+            # notice 2.0 : identifiant choisi, enregistré seulement si l'étudiant accepte qu'il soit visible (ajout seul)
+            c.execute("ALTER TABLE users ADD COLUMN display_name TEXT")
 
 
 def get_setting(key, default=None):

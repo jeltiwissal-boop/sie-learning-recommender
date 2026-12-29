@@ -1,5 +1,6 @@
 """Espace étudiant : consentement (Loi 09-08), inscription pseudonymisée, onboarding, quiz, historique, droits."""
 import json
+import re
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -26,6 +27,8 @@ POLICY = {
     "ab_test": "Pour l'évaluation scientifique, les participants sont répartis de façon aléatoire et stable entre "
                "deux variantes du moteur (A : popularité récente, B : hybride). Les deux sont des aides à la navigation ; "
                "aucune n'évalue ni ne note l'étudiant.",
+    "display_name": LOI_SPEC["identifiant_visible"],
+    "backups": LOI_SPEC["sauvegardes"],
     "authority": "CNDP — Commission nationale de contrôle de la protection des données à caractère personnel",
 }
 
@@ -39,6 +42,13 @@ class Register(BaseModel):
     identifier: str = Field(min_length=3, max_length=120)
     password: str = Field(min_length=8, max_length=200)
     consent: Consent
+    share_identifier: bool = False  # accord distinct, jamais coché par défaut
+
+
+class ConsentUpdate(BaseModel):
+    policy_version: str
+    share_identifier: bool
+    identifier: str | None = Field(default=None, max_length=120)
 
 
 class Login(BaseModel):
@@ -59,10 +69,24 @@ class Quiz(BaseModel):
     rec_id: str | None = None
 
 
+# Exclus par la notice : e-mail nominatif, CNE / code Massar / numéro Apogée.
+_LOOKS_PERSONAL = re.compile(r"@|^[A-Za-z]?\s*\d[\d\s]{5,}$")
+
+
+def _displayable(identifier):
+    """Identifiant affichable à l'administrateur : ni e-mail ni numéro d'étudiant."""
+    v = identifier.strip()
+    if _LOOKS_PERSONAL.search(v):
+        raise HTTPException(422, "Pour protéger tes données, l'identifiant affiché ne peut être ni un e-mail ni un numéro "
+                                 "CNE/Apogée : choisis un prénom ou un pseudo.")
+    return v
+
+
 def _me(u):
-    return {"user_id": u["pseudo_id"], "alias": u["alias"], "cohort": u["cohort"],
+    return {"user_id": u["pseudo_id"], "alias": u["alias"], "display_name": u["display_name"], "cohort": u["cohort"],
             "onboarding": json.loads(u["onboarding"]) if u["onboarding"] else None,
-            "consent": {"version": u["consent_version"], "ts": u["consent_ts"]}, "created_at": u["created_at"]}
+            "consent": {"version": u["consent_version"], "ts": u["consent_ts"],
+                        "outdated": u["consent_version"] != POLICY_VERSION}, "created_at": u["created_at"]}
 
 
 @router.get("/policy")
@@ -74,15 +98,16 @@ def policy():
 def register(body: Register):
     if not body.consent.accepted or body.consent.policy_version != POLICY_VERSION:
         raise HTTPException(403, "Loi 09-08 : consentement éclairé requis avant tout traitement.")
+    shown = _displayable(body.identifier) if body.share_identifier else None
     pid = pseudonymize_student_id(body.identifier)
     if db.q1("SELECT 1 FROM users WHERE pseudo_id=?", (pid,)):
         raise HTTPException(409, "Un compte existe déjà pour cet identifiant")
     h, salt = hash_password(body.password)
     now = iso()
     with db.tx() as c:
-        c.execute("INSERT INTO users(pseudo_id,alias,pwd_hash,pwd_salt,cohort,arm,consent_version,consent_ts,onboarding,is_synthetic,created_at) "
-                  "VALUES (?,?,?,?,NULL,?,?,?,NULL,0,?)", (pid, alias_for(pid), h, salt, ab_arm(pid), POLICY_VERSION, now, now))
-    log_event("register", user=pid, consent_version=POLICY_VERSION)
+        c.execute("INSERT INTO users(pseudo_id,alias,display_name,pwd_hash,pwd_salt,cohort,arm,consent_version,consent_ts,onboarding,is_synthetic,created_at) "
+                  "VALUES (?,?,?,?,?,NULL,?,?,?,NULL,0,?)", (pid, alias_for(pid), shown, h, salt, ab_arm(pid), POLICY_VERSION, now, now))
+    log_event("register", user=pid, consent_version=POLICY_VERSION, identifier_shared=shown is not None)  # jamais l'identifiant
     u = db.q1("SELECT * FROM users WHERE pseudo_id=?", (pid,))
     return {"token": make_token(pid), "user": _me(u)}
 
@@ -136,6 +161,27 @@ def admin_logout(a=Depends(admin_auth)):
 @router.get("/me")
 def me(u=Depends(current_user)):
     return _me(u)
+
+
+@router.post("/me/consent")
+def update_consent(body: ConsentUpdate, u=Depends(current_user)):
+    """Acceptation de la notice en vigueur et choix d'afficher (ou non) son identifiant à l'administrateur.
+
+    L'identifiant n'est accepté que s'il est bien celui du compte (son HMAC doit donner le pseudonyme de l'étudiant
+    connecté) : personne ne peut enregistrer le nom d'un autre. Refuser conserve le pseudonyme et efface tout nom affiché.
+    """
+    if body.policy_version != POLICY_VERSION:
+        raise HTTPException(409, "La notice a changé : recharge la page pour lire la version en vigueur.")
+    shown = None
+    if body.share_identifier:
+        if not body.identifier or pseudonymize_student_id(body.identifier) != u["pseudo_id"]:
+            raise HTTPException(403, "Cet identifiant ne correspond pas à ton compte.")
+        shown = _displayable(body.identifier)
+    with db.tx() as c:
+        c.execute("UPDATE users SET display_name=?, consent_version=?, consent_ts=? WHERE pseudo_id=?",
+                  (shown, POLICY_VERSION, iso(), u["pseudo_id"]))
+    log_event("consent", user=u["pseudo_id"], consent_version=POLICY_VERSION, identifier_shared=shown is not None)
+    return _me(db.q1("SELECT * FROM users WHERE pseudo_id=?", (u["pseudo_id"],)))
 
 
 @router.put("/me/onboarding")

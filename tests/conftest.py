@@ -31,7 +31,7 @@ def admin_h(client):
     return {"Authorization": f"Bearer {t}"}
 
 
-CONSENT = {"accepted": True, "policy_version": "1.0"}
+CONSENT = {"accepted": True, "policy_version": "2.0"}
 _n = [0]
 
 

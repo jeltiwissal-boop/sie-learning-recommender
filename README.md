@@ -96,7 +96,7 @@ python -m pytest -q tests
 47 tests automatisés, base temporaire isolée, secrets de test :
 
 - `test_api.py` : contrat de l'API, exclusion des ressources consultées ou jugées « pas utile », cache et invalidation, validation des feedbacks, quiz, mode OULAD explicite (503 si artefacts absents : jamais de moteur de substitution) ;
-- `test_privacy.py` : consentement obligatoire et versionné, aucun identifiant ni mot de passe en clair en base, export, effacement en cascade (journal d'effacement sans pseudonyme), protection des routes admin ;
+- `test_privacy.py` : consentement obligatoire et versionné, aucun identifiant (sans accord de l'étudiant) ni mot de passe en clair en base, export, effacement en cascade (journal d'effacement sans pseudonyme), protection des routes admin ;
 - `test_model.py` : `backend/app/model/recommender.py` identique au `RECOMMENDER_SRC` du notebook ; `LiveRecommender` ne redéfinit aucune formule (`_rank_candidates`, `_z`, `_onboarding_vec`, `_ncf`) ; MMR vérifié contre une ré-implémentation indépendante ; hyperparamètres du notebook ; λ ↓ ⇒ ILD ↑ ;
 - `test_latency.py` : P95 de `/recommend` < 100 ms, avec et sans cache ;
 - `test_etl_admin.py` : séparation réel / simulé, appels admin non journalisés comme expositions, ETL, versions et rollback, validation temporelle avant promotion, pouls temps réel, inférence A/B et équité, survie d'une version du modèle à la perte du disque (Render) ;
@@ -210,7 +210,7 @@ La plateforme charge la version enrichie si elle existe, sinon l'original (`back
 ## 7. Cadre éthique — Loi marocaine 09-08
 
 - **Consentement éclairé bloquant** : finalité, données collectées et exclues, durée de conservation, droits, existence de l'A/B test, autorité de contrôle (CNDP). Version de politique enregistrée ; refus = aucune donnée.
-- **Pseudonymisation** : `stu_` + HMAC-SHA256(identifiant, sel secret), fonction du notebook. L'identifiant saisi n'est jamais stocké ; mot de passe PBKDF2-SHA256 (120 000 itérations). Alias végétal affiché.
+- **Pseudonymisation** : `stu_` + HMAC-SHA256(identifiant, sel secret), fonction du notebook. L'identifiant saisi n'est stocké en clair (`users.display_name`) que si l'étudiant accepte, par un accord distinct de la notice 2.0, qu'il soit visible par l'administrateur (ni e-mail ni numéro CNE/Apogée, retrait possible à tout moment) ; les comptes 1.0 le confirment (contrôle HMAC) ou gardent leur pseudonyme ; mot de passe PBKDF2-SHA256 (120 000 itérations). Alias végétal affiché.
 - **Minimisation** : ni nom, ni e-mail, ni données sensibles ; seules les interactions avec les ressources.
 - **Droits** : export JSON (accès), effacement de l'historique, suppression du compte en cascade (événements, expositions, requêtes, entrepôt) ; le journal d'effacement ne garde que la date, la portée et le nombre de lignes.
 - **XAI honnête** : l'étudiant voit les signaux réellement pesés dans son score ; les estimations causales sont présentées comme « association observée, non validée », jamais comme une promesse.
@@ -251,7 +251,7 @@ historique), « Pour varier tes lectures » (choix de diversification MMR) ; la 
 **Espace administrateur** — Vue d'ensemble (4 repères, état de la plateforme) · Ressources (consulter, ajouter, modifier,
 supprimer ; le catalogue modifié est conservé dans la base, donc répliqué avec elle, et le moteur est reconstruit
 aussitôt ; les popularités existantes sont réalignées par identifiant, une ressource ajoutée part sans popularité) ·
-Étudiants (alias, pseudonyme, cohorte, consentement, activité ; ni identifiant ni mot de passe) · Recommandations (état
+Étudiants (identifiant choisi si l'étudiant l'a accepté, alias, pseudonyme, cohorte, consentement, activité ; jamais de mot de passe) · Recommandations (état
 du moteur, dernières listes servies, mise à jour et choix de la version, données de démonstration) · Données et
 confidentialité (versions de consentement acceptées, registre des effacements sans pseudonyme). Bascule **Réel / Simulé**
 partout où des données d'usage sont affichées.
@@ -408,7 +408,7 @@ dans le volume (ne pas mettre à l'échelle horizontalement sans migrer vers Pos
 | GET | `/me/history` · `/me/progress` · `/me/export` | historique, progression, droit d'accès |
 | POST/DELETE | `/me/reset-history` · `/me` | effacement |
 | GET | `/admin/metrics` · `overview` · `performance` · `impact` · `abtest` · `api` · `logs` · `etl` · `drift` · `offline` · `mmr?lam=` | Pilotage et métriques (`?source=real|synthetic`) |
-| GET | `/admin/students?source=` · `/admin/privacy` | Comptes pseudonymisés (sans identifiant ni mot de passe) · consentements et registre des effacements |
+| GET | `/admin/students?source=` · `/admin/privacy` | Comptes (identifiant seulement avec l'accord de l'étudiant, jamais de mot de passe) · consentements et registre des effacements |
 | GET · POST · PUT · DELETE | `/admin/resources` · `/admin/resources/{id}` | Gestion du catalogue (le moteur est reconstruit à chaque modification) |
 | POST | `/admin/mmr/apply` · `/admin/etl/run` · `/admin/model/activate` · `/admin/simulate` | pilotage |
 | GET | `/admin/backup/status` · `/admin/backup/replica?refresh=` | État de la base active et de Litestream · vérification réelle du réplica B2 |

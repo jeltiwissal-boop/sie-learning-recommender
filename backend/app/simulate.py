@@ -38,7 +38,8 @@ def run_simulation(n_users=24, days=10, seed=7):
               "langs": ["fr"] + (["en"] if rs.random() < 0.7 else []) + (["ar"] if rs.random() < 0.25 else []), "level": "intermédiaire"}
         t_user = start + timedelta(hours=float(rs.uniform(0, 24)))
         with db.tx() as c:
-            c.execute("INSERT INTO users VALUES (?,?,?,?,?,?,?,?,?,1,?,0)",
+            c.execute("INSERT INTO users(pseudo_id,alias,pwd_hash,pwd_salt,cohort,arm,consent_version,consent_ts,onboarding,"
+                      "is_synthetic,created_at,state_version) VALUES (?,?,?,?,?,?,?,?,?,1,?,0)",
                       (pid, f"Agent-{u + 1:02d}", h, salt, cohort, ab_arm(pid), "1.0", iso(t_user), json.dumps(ob), iso(t_user)))
         created += 1
         for d in range(days):

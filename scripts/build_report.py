@@ -141,7 +141,7 @@ def run_tests():
             "def mk_stu(cl):\n"
             "  def make(cohort='TN', themes=('fondements','collaboratif','evaluation'), langs=('fr',)):\n"
             "    n[0] += 1\n"
-            "    r = cl.post('/auth/register', json={'identifier': f'rep-{n[0]}-{os.getpid()}', 'password': 'motdepasse-123', 'consent': {'accepted': True, 'policy_version': '1.0'}})\n"
+            "    r = cl.post('/auth/register', json={'identifier': f'rep-{n[0]}-{os.getpid()}', 'password': 'motdepasse-123', 'consent': {'accepted': True, 'policy_version': '2.0'}})\n"
             "    tok, uid = r.json()['token'], r.json()['user']['user_id']\n"
             "    h = {'Authorization': f'Bearer {tok}'}\n"
             "    cl.put('/me/onboarding', headers=h, json={'cohort': cohort, 'themes': list(themes), 'formats': [], 'langs': list(langs), 'level': 'intermédiaire'})\n"

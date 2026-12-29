@@ -32,6 +32,7 @@ async function currentUser() {
   if (!session.get()) { location.hash = "#/login"; return null; }
   try {
     const me = await api("/me");
+    if (me.consent.outdated) { location.hash = "#/consent"; return null; }  // nouvelle notice à lire avant tout
     if (!me.onboarding) { location.hash = "#/onboarding"; return null; }
     return me;
   } catch (e) { session.clear(); location.hash = "#/login"; return null; }
@@ -73,7 +74,7 @@ function bindRecs(list, rec) {
 export async function home(root) {
   const me = await currentUser();
   if (!me) return;
-  shell(root, "app", "Bonjour", `<p class="intro">Voici quelques ressources choisies pour toi. Clique sur l'une d'elles pour l'ouvrir.</p><div id="home" class="loading">Chargement…</div>`);
+  shell(root, "app", me.display_name ? `Bonjour, ${esc(me.display_name)}` : "Bonjour", `<p class="intro">Voici quelques ressources choisies pour toi. Clique sur l'une d'elles pour l'ouvrir.</p><div id="home" class="loading">Chargement…</div>`);
   const [rec, hist, prog] = await Promise.all([api(`/recommend/${me.user_id}?k=10`), api("/me/history"), api("/me/progress")]);
   const R = rec.recommendations;
   const seen = [], ids = new Set();
@@ -163,7 +164,10 @@ export async function data(root) {
       <p>Thèmes choisis : ${themes.length ? themes.map(esc).join(", ") : "aucun"}</p>
       <a class="btn ghost small" href="#/onboarding">Modifier mes préférences</a></section>
     <section class="block"><h2 class="section-title">Mon consentement</h2>
-      <p>Accepté le ${new Date(me.consent.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (version ${esc(me.consent.version)}). Ton identifiant de connexion n'est jamais enregistré en clair : tu apparais sous l'alias « ${esc(me.alias)} ».</p>
+      <p>Accepté le ${new Date(me.consent.ts).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })} (version ${esc(me.consent.version)}).</p>
+      ${me.display_name
+        ? `<p>Identifiant visible par l'administrateur : <b>${esc(me.display_name)}</b>.</p><button class="btn ghost small" id="hide">Ne plus l'afficher (revenir à mon pseudonyme)</button>`
+        : `<p>Ton identifiant n'est pas enregistré en clair : l'administrateur te voit sous le pseudonyme « ${esc(me.alias)} ».</p><a class="btn ghost small" href="#/consent">Afficher mon identifiant</a>`}
       <p class="muted small">Loi n° 09-08 · autorité de contrôle : ${esc(pol.authority)}.</p></section>
     <section class="block"><h2 class="section-title">Télécharger mes données</h2>
       <p>Un fichier contenant ton profil, tes consultations et les recommandations reçues.</p>
@@ -173,6 +177,10 @@ export async function data(root) {
       <button class="btn ghost small" id="reset">Effacer mon historique</button>
       <p style="margin-top:22px">Supprimer mon compte : toutes tes données sont supprimées définitivement.</p>
       <button class="btn danger small" id="del">Supprimer mon compte</button></section>`);
+  if ($("#hide")) $("#hide").onclick = async () => {
+    const u = await api("/me/consent", { method: "POST", body: { policy_version: pol.version, share_identifier: false } });
+    session.set({ ...session.get(), user: u }); toast("Ton identifiant n'est plus enregistré."); data(root);
+  };
   $("#exp").onclick = async () => {
     const d = await api("/me/export");
     const a = document.createElement("a");

@@ -74,7 +74,7 @@ CACHE_SIZE = int(_env("CACHE_SIZE", 5000))
 LATENCY_TARGET_MS = 100.0
 TARGET_STUDENTS = (20, 30)
 TARGET_INTERACTIONS = (150, 250)
-POLICY_VERSION = "1.0"
+POLICY_VERSION = "2.0"
 
 with open(ARTIFACTS_DIR / "config.json", encoding="utf-8") as f:
     MODEL_CFG = json.load(f)

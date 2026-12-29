@@ -144,10 +144,11 @@ def purge_simulation():
 
 
 # ---------------------------------------------------------------------------- gestion (espace administrateur simplifié)
-# Comptes : l'administrateur ne voit ni identifiant de connexion (jamais stocké en clair), ni empreinte de mot de passe.
+# Comptes : l'administrateur voit l'identifiant choisi seulement si l'étudiant l'a accepté (notice 2.0) ; jamais
+# d'empreinte ni de mot de passe.
 @router.get("/students")
 def students(source: str = SRC):
-    rows = db.q("SELECT u.pseudo_id, u.alias, u.cohort, u.created_at, u.consent_version, u.consent_ts, "
+    rows = db.q("SELECT u.pseudo_id, u.alias, u.display_name, u.cohort, u.created_at, u.consent_version, u.consent_ts, "
                 "u.onboarding IS NOT NULL AS onboarded, "
                 "(SELECT COUNT(DISTINCT item_id) FROM events e WHERE e.pseudo_id=u.pseudo_id AND e.event_type='open') AS consulted, "
                 "(SELECT MAX(ts) FROM events e WHERE e.pseudo_id=u.pseudo_id) AS last_activity "

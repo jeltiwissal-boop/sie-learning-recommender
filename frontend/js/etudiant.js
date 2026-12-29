@@ -1,6 +1,6 @@
 // Point d'entrée de l'ESPACE ÉTUDIANT (/etudiant) : sa propre connexion, sa propre session, sa propre navigation.
 // Aucun code de l'espace administrateur n'est chargé ici.
-import { join, login, onboarding } from "./views/access.js";
+import { join, login, onboarding, consent } from "./views/access.js";
 import { home, recos, history, catalog, data, closeDrawer } from "./views/student.js";
 import { session } from "./etudiant/session.js";
 
@@ -16,6 +16,7 @@ async function route() {
       case "join": return await join(root);
       case "login": return await login(root);
       case "onboarding": return await onboarding(root);
+      case "consent": return await consent(root);
       case "app": return await ({ recos, history, catalog, data }[sub] || home)(root);
       default: location.hash = session.get() ? "#/app" : "#/login";
     }

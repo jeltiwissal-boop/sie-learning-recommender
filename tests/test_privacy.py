@@ -5,14 +5,15 @@ import os
 
 def test_registration_requires_consent(client):
     r = client.post("/auth/register", json={"identifier": "sans-consentement", "password": "motdepasse-123",
-                                            "consent": {"accepted": False, "policy_version": "1.0"}})
+                                            "consent": {"accepted": False, "policy_version": "2.0"}})
     assert r.status_code == 403
     r = client.post("/auth/register", json={"identifier": "vieux-consentement", "password": "motdepasse-123",
-                                            "consent": {"accepted": True, "policy_version": "0.1"}})
+                                            "consent": {"accepted": True, "policy_version": "1.0"}})
     assert r.status_code == 403
 
 
-def test_identifier_never_stored_in_clear(client, student):
+def test_identifier_never_stored_in_clear_without_agreement(client, student):
+    """Sans l'accord distinct de l'étudiant (notice 2.0), l'identifiant n'est enregistré nulle part en clair."""
     uid, h = student()
     assert uid.startswith("stu_") and len(uid) == 20
     con = sqlite3.connect(os.environ["DB_PATH"])
