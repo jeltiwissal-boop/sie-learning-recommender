@@ -231,7 +231,83 @@ async function privacy(el) {
       <p class="muted">Chaque étudiant efface lui-même son historique ou son compte depuis « Mes données » ; l'effacement est immédiat. Ce registre ne garde que la date et la portée, sans identifier l'étudiant.</p>
       <table class="tbl"><thead><tr><th>Date</th><th>Portée</th><th class="n">Lignes supprimées</th></tr></thead><tbody>${p.erasures.map((x) => `<tr><td>${when(x.ts)}</td><td>${x.scope === "account" ? "Compte supprimé" : "Historique effacé"}</td><td class="n">${x.rows_deleted}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Aucune demande.</td></tr>`}</tbody></table></section>
     <section class="block"><h2 class="section-title">Cadre</h2>
-      <p>Loi n° 09-08 · autorité de contrôle : ${esc(pol.authority)}. Les identifiants de connexion sont pseudonymisés ; l'export et l'effacement sont accessibles à chaque étudiant.</p></section>`;
+      <p>Loi n° 09-08 · autorité de contrôle : ${esc(pol.authority)}. Les identifiants de connexion sont pseudonymisés ; l'export et l'effacement sont accessibles à chaque étudiant.</p></section>
+    <section class="block" id="bk"><h2 class="section-title">Gestion des sauvegardes de la base de données</h2><p class="muted">Chargement de l'état…</p></section>`;
+  await backups($("#bk")).catch((e) => { if (e.status === 401) throw e; $("#bk").innerHTML += `<p class="note">État des sauvegardes indisponible : ${esc(e.message)}</p>`; });
+}
+
+/* Sauvegardes : copie cohérente de la base active + récupération depuis Backblaze B2 (sans jamais écraser la base) */
+const size = (n) => (n == null ? "—" : n < 1024 ? `${n} o` : n < 1048576 ? `${(n / 1024).toFixed(1).replace(".", ",")} Ko` : `${(n / 1048576).toFixed(2).replace(".", ",")} Mo`);
+async function saveFile(path, body) {
+  const res = await A(path, { method: "POST", body, raw: true });
+  if (!res.ok) {
+    let d = null; try { d = await res.json(); } catch { /* vide */ }
+    if (res.status === 401) { session.clear(); location.hash = "#/login"; }
+    throw new Error(d?.detail || res.statusText);
+  }
+  const blob = await res.blob();
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get("Content-Disposition") || "")?.[1] || "learnify_backup.db";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  return { name, size: blob.size, integrity: res.headers.get("X-Backup-Integrity") };
+}
+async function backups(el) {
+  const s = await A("/admin/backup/status");
+  const db = s.database, ls = s.litestream;
+  const repl = !ls.configured ? `<b>non configurée</b> — sans les variables LITESTREAM_*, la base est perdue à chaque redémarrage de Render`
+    : ls.replicating_process ? "active : le processus Litestream est en cours d'exécution"
+    : "configurée, mais le processus Litestream n'est pas détecté (consulter les logs Render)";
+  el.innerHTML = `<h2 class="section-title">Gestion des sauvegardes de la base de données</h2>
+    <table class="tbl"><tbody>
+      <tr><th>Base de données active</th><td>${db.exists ? `${size(db.size_bytes)} (+ ${size(db.wal_bytes)} en attente dans le journal) · contrôle rapide : ${db.quick_check === "ok" ? "ok" : esc(db.quick_check)}` : "introuvable"}</td></tr>
+      <tr><th>Réplication Litestream</th><td>${repl}</td></tr>
+      <tr><th>Sauvegarde Backblaze B2</th><td id="b2s">${s.replica_check_available ? `non vérifiée · <button class="btn ghost small" id="b2chk">Vérifier maintenant</button>` : "indisponible (Litestream non configuré)"}</td></tr>
+      ${ls.bucket ? `<tr><th>Emplacement</th><td class="mono">${esc(ls.bucket)} · ${esc(ls.endpoint_host || "")}</td></tr>` : ""}
+    </tbody></table>
+    <h3>Télécharger une sauvegarde</h3>
+    <p class="muted">Crée une copie cohérente de la base en service (sans l'interrompre), vérifie son intégrité, puis la télécharge sur cet appareil. Le fichier contient les comptes pseudonymisés et les empreintes des mots de passe (jamais les mots de passe) : conservez-le en lieu sûr et ne le partagez pas.</p>
+    <button class="btn small" id="bkdl">Télécharger une sauvegarde</button> <span class="muted small" id="bkres"></span>
+    <h3>Récupérer une sauvegarde depuis Backblaze B2</h3>
+    <p class="muted">Reconstruit la base à partir de Backblaze B2 dans un fichier séparé, vérifié, que vous pouvez télécharger. <b>La base en service n'est jamais modifiée.</b> La remettre en production demande une opération hors ligne avec redémarrage du service (voir la procédure dans la documentation).</p>
+    <div class="row-btns"><label class="small" for="b2ts">État à une date (facultatif)</label><input class="input" id="b2ts" type="datetime-local" step="1" style="max-width:240px">
+      <button class="btn ghost small" id="b2r" ${s.replica_check_available ? "" : "disabled"}>Récupérer depuis B2</button></div>
+    <div id="b2res" class="muted small"></div>`;
+  $("#bkdl").onclick = async () => {
+    const b = $("#bkdl"); b.disabled = true; $("#bkres").textContent = "Création de la copie…";
+    try { const f = await saveFile("/admin/backup/download"); $("#bkres").textContent = `${f.name} · ${size(f.size)} · intégrité : ${f.integrity}`; toast("Sauvegarde téléchargée."); }
+    catch (e) { $("#bkres").textContent = `Échec : ${e.message}`; toast("La sauvegarde a échoué."); }
+    finally { b.disabled = false; }
+  };
+  $("#b2chk")?.addEventListener("click", async () => {
+    $("#b2s").textContent = "Interrogation de Backblaze B2…";
+    try {
+      const r = await A("/admin/backup/replica?refresh=true");
+      $("#b2s").textContent = r.available ? `disponible · dernière sauvegarde connue : ${when(r.last_backup_utc)} · ${r.generations.length} génération(s) · vérifié ${when(r.checked_utc)}` : "aucune sauvegarde trouvée sur B2";
+    } catch (e) { $("#b2s").textContent = `vérification impossible : ${e.message}`; }
+  });
+  $("#b2r").onclick = () => {
+    const v = $("#b2ts").value, ts = v ? new Date(v).toISOString().replace(/\.\d{3}Z$/, "Z") : null;
+    const m = modal(`<h3>Récupérer une sauvegarde depuis Backblaze B2 ?</h3>
+      <p>La base sera reconstruite ${ts ? `dans son état du <b>${esc(new Date(v).toLocaleString("fr-FR"))}</b>` : "dans son dernier état sauvegardé"}, dans un <b>fichier séparé</b>. La base en service n'est pas modifiée ni arrêtée.</p>
+      <p class="muted">Conseil : téléchargez d'abord une sauvegarde de la base active.</p>
+      <div class="row-btns"><button class="btn small" id="y">Je confirme la récupération</button><button class="btn ghost small" id="n">Annuler</button></div>`);
+    $("#n", m.el).onclick = m.close;
+    $("#y", m.el).onclick = async () => {
+      m.close(); $("#b2r").disabled = true; $("#b2res").textContent = "Récupération depuis Backblaze B2…";
+      try {
+        const r = await A("/admin/backup/b2/restore", { method: "POST", body: { confirm: true, timestamp: ts } });
+        const c = r.counts || {};
+        $("#b2res").innerHTML = `Fichier récupéré et vérifié : <b>${esc(r.filename)}</b> · ${size(r.size_bytes)} · intégrité : ${esc(r.integrity)} · ${c.users ?? 0} compte(s), ${c.events ?? 0} interaction(s), ${c.request_log ?? 0} ligne(s) de journal. Base active non modifiée.
+          <br><button class="btn small" id="b2dl">Télécharger le fichier récupéré</button>`;
+        $("#b2dl").onclick = async () => {
+          try { const f = await saveFile(`/admin/backup/b2/download/${encodeURIComponent(r.download_token)}`); toast(`${f.name} téléchargé.`); $("#b2dl").remove(); }
+          catch (e) { toast(e.message); }
+        };
+      } catch (e) { $("#b2res").textContent = `Échec : ${e.message}`; }
+      finally { $("#b2r").disabled = false; }
+    };
+  };
 }
 
 const VIEWS = { overview, resources, students, recommendations, privacy };

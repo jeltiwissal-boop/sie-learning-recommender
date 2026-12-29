@@ -321,6 +321,37 @@ le service démarre quand même et affiche un avertissement explicite dans ses j
 produites par l'ETL sont aussi copiées dans la base (`model_versions.snapshot_json`) et survivent donc à la
 restauration. Alternative payante : plan Starter + *Disk* monté sur `/app/data` (variables LITESTREAM_* inutiles).
 
+### Sauvegardes de la base (espace administrateur)
+
+Section « Gestion des sauvegardes de la base de données » de la page *Données et confidentialité*
+(`/administration#/privacy`), réservée à l'administrateur connecté. Elle **complète** Litestream / Backblaze B2 sans
+rien en modifier : la réplication continue et la restauration automatique au démarrage restent celles de
+`deploy/render/start.sh`.
+
+- **Télécharger une sauvegarde** : copie cohérente de la base en service par l'API de sauvegarde de SQLite, depuis
+  une connexion en lecture seule (aucune interruption, aucun checkpoint qui gênerait Litestream), contrôlée par
+  `PRAGMA integrity_check`, téléchargée sous le nom `learnify_backup_AAAA-MM-JJ_HH-MM-SS.db` (heure UTC). Le fichier
+  temporaire est supprimé après l'envoi. Il contient les comptes pseudonymisés et les empreintes PBKDF2 des mots de
+  passe (jamais les mots de passe) : à conserver chiffré, à ne pas partager.
+- **Vérifier Backblaze B2** : interroge réellement le réplica (`litestream generations`) et affiche la date de la
+  dernière sauvegarde connue. Uniquement sur demande (les opérations de liste B2 sont plafonnées sur le plan gratuit).
+- **Récupérer depuis Backblaze B2** (après confirmation) : `litestream restore -o` vers un fichier **séparé**
+  (éventuellement à une date donnée), vérifié, puis téléchargeable une seule fois. **La base en service n'est jamais
+  écrasée** : remplacer la base active exigerait d'arrêter Litestream, processus parent de l'application.
+
+**Remettre une sauvegarde en production** (opération hors ligne, avec redémarrage du service, testée en local) :
+
+1. Télécharger d'abord une sauvegarde de la base active (sécurité).
+2. Sur un ordinateur avec [Litestream v0.3.13](https://github.com/benbjohnson/litestream/releases/tag/v0.3.13),
+   copier le fichier choisi en `organic.db`, définir dans le terminal les mêmes variables `LITESTREAM_*` que sur
+   Render, plus `RESTORE_DB=<chemin>/organic.db` et un **nouveau** chemin `LITESTREAM_PATH=organic-restore-AAAAMMJJ`,
+   puis lancer `litestream replicate -config deploy/render/litestream-restore.yml` ; l'arrêter (Ctrl+C) après
+   environ 15 secondes.
+3. Render → Environment : ajouter `LITESTREAM_PATH=organic-restore-AAAAMMJJ` → *Save and deploy*. Au démarrage,
+   `start.sh` restaure ce chemin, puis Litestream continue d'y répliquer.
+4. Retour arrière : supprimer `LITESTREAM_PATH` (retour à `organic.db`, jamais modifié) → *Save and deploy*.
+   Les écritures faites entre-temps restent dans le nouveau chemin.
+
 *Latence (émulation locale, à re-mesurer sur Render).* Image `Dockerfile.render` bridée par quota CPU Docker,
 `artifacts/measurements/render_emulation_*.json` : 0,1 vCPU (Free) → P95 96,7 ms à 1 connexion mais 300,9 ms à
 4 connexions simultanées (échec de la cible < 100 ms) ; 0,5 vCPU (Starter) → P95 38,9 ms à 1 connexion, 78,2 ms à 4,
@@ -380,6 +411,8 @@ dans le volume (ne pas mettre à l'échelle horizontalement sans migrer vers Pos
 | GET | `/admin/students?source=` · `/admin/privacy` | Comptes pseudonymisés (sans identifiant ni mot de passe) · consentements et registre des effacements |
 | GET · POST · PUT · DELETE | `/admin/resources` · `/admin/resources/{id}` | Gestion du catalogue (le moteur est reconstruit à chaque modification) |
 | POST | `/admin/mmr/apply` · `/admin/etl/run` · `/admin/model/activate` · `/admin/simulate` | pilotage |
+| GET | `/admin/backup/status` · `/admin/backup/replica?refresh=` | État de la base active et de Litestream · vérification réelle du réplica B2 |
+| POST | `/admin/backup/download` · `/admin/backup/b2/restore` · `/admin/backup/b2/download/{jeton}` | Sauvegarde téléchargeable · récupération B2 vers un fichier séparé (confirmation requise) |
 | DELETE | `/admin/simulate` | purge du simulé |
 
 Toutes les routes existent aussi sous le préfixe `/api`. Chaque réponse porte l'en-tête `X-Response-Time-ms`.

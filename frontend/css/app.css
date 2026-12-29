@@ -242,3 +242,6 @@ textarea.input { resize: vertical; }
   .landing .top .brand small { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Gestion des sauvegardes (espace administrateur) */
+#bk h3 { font-size: 15px; margin: 24px 0 6px; }
+#bk .row-btns { align-items: center; }

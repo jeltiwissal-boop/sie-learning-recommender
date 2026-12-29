@@ -12,7 +12,7 @@ from .config import EPHEMERAL, FRONTEND_DIR, ADMIN_PASSWORD
 from .engine import service
 from .etl import scheduler
 from .monitoring import LATENCY, log_event
-from .routers import admin, core, student
+from .routers import admin, backup, core, student
 
 @asynccontextmanager
 async def lifespan(_app):
@@ -44,7 +44,7 @@ async def timing(request: Request, call_next):
     return response
 
 
-for r in (core.router, student.router, admin.router):
+for r in (core.router, student.router, admin.router, backup.router):
     app.include_router(r)
     app.include_router(r, prefix="/api", include_in_schema=False)
 

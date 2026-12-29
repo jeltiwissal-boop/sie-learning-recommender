@@ -1,0 +1,13 @@
+# Remise en production d'une sauvegarde (procédure hors ligne, README § 11 « Sauvegardes »).
+# Envoie le fichier ${RESTORE_DB} vers un NOUVEAU chemin du bucket (${LITESTREAM_PATH}, ex. organic-restore-20261229) ;
+# l'ancien chemin (organic.db) n'est pas touché et reste disponible pour revenir en arrière.
+dbs:
+  - path: ${RESTORE_DB}
+    replicas:
+      - type: s3
+        bucket: ${LITESTREAM_BUCKET}
+        path: ${LITESTREAM_PATH}
+        endpoint: ${LITESTREAM_ENDPOINT}
+        region: ${LITESTREAM_REGION}
+        access-key-id: ${LITESTREAM_ACCESS_KEY_ID}
+        secret-access-key: ${LITESTREAM_SECRET_ACCESS_KEY}
