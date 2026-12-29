@@ -225,6 +225,19 @@ def list_resources():
             "catalog_version": service().store.catalog_version}
 
 
+@router.get("/feedback")
+def feedback(source: str = SRC):
+    """Feedback et qualité des ressources — lecture seule (base ouverte en mode=ro)."""
+    from ..feedback_report import feedback_by_resource
+    cat = _catalog()
+    titles = {int(r["id"]): {"title": r.get("title"), "format": TYPE_FR.get(r.get("activity_type"), r.get("activity_type"))}
+              for r in cat["resources"]}
+    rows = feedback_by_resource(source == "synthetic", titles)
+    return {"resources": rows, "with_feedback": len(rows),
+            "without_feedback": max(len(titles) - sum(r["in_catalog"] for r in rows), 0),
+            "feedback_total": sum(r["feedback_total"] for r in rows)}
+
+
 @router.post("/resources")
 def create_resource(body: ResourceIn):
     cat = _catalog()

@@ -1,4 +1,4 @@
-// Espace administrateur — cinq pages : vue d'ensemble, ressources, étudiants, recommandations, données.
+// Espace administrateur — six pages : vue d'ensemble, ressources, feedback, étudiants, recommandations, données.
 // Données réelles et simulées restent séparées (sélecteur « Réelles / Simulées »), jamais additionnées.
 // Les résultats scientifiques détaillés (métriques, A/B, causalité, dérive) restent dans le notebook, le rapport
 // et l'API (/admin/metrics, /admin/performance…) : ils ne sont plus affichés ici.
@@ -8,6 +8,7 @@ import { brand, footer, esc, $, $$, LANG, toast, modal } from "../ui.js";
 const PAGES = [
   ["overview", "Vue d'ensemble"],
   ["resources", "Ressources"],
+  ["feedback", "Feedback et qualité des ressources"],
   ["students", "Étudiants"],
   ["recommendations", "Recommandations"],
   ["privacy", "Données et confidentialité"],
@@ -166,6 +167,27 @@ async function resources(el) {
   draw();
 }
 
+/* Feedback et qualité des ressources : consultation seule des retours réellement enregistrés (base lue en mode=ro) */
+async function feedback(el) {
+  const r = await A(`/admin/feedback?source=${src()}`);
+  const pct = (n, p) => (p == null ? "—" : `${n} · ${String(p).replace(".", ",")} %`);
+  const num = (v, d = 1) => (v == null ? "—" : Number(v).toLocaleString("fr-FR", { maximumFractionDigits: d }));
+  el.innerHTML = `${srcSwitch()}${synNote()}
+    <div class="figures">
+      <div><b>${r.feedback_total}</b><span>retours enregistrés</span></div>
+      <div><b>${r.with_feedback}</b><span>ressources avec au moins un retour</span></div>
+      <div><b>${r.without_feedback}</b><span>ressources sans retour</span></div>
+    </div>
+    <p class="muted small">Consultation seule : rien n'est modifié. Note moyenne et votes : dernier avis de chaque étudiant sur la ressource. Mini-quiz : moyenne de toutes les tentatives (sur 100). Retours : toutes les notes, tous les votes et toutes les tentatives de quiz enregistrés, changements d'avis compris. « — » : aucun retour de ce type.</p>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Ressource</th><th class="n">Note moyenne</th><th class="n">Utile</th><th class="n">Pas utile</th><th class="n">Score moyen des quiz</th><th class="n">Retours</th></tr></thead>
+    <tbody>${r.resources.map((x) => `<tr><td><span class="t" dir="auto">${esc(x.title)}</span>${x.type ? `<span class="meta">${esc(x.type)}</span>` : ""}</td>
+      <td class="n">${x.rating_n ? `${num(x.rating_avg, 2)} ★ <span class="muted small">(${x.rating_n} note${x.rating_n > 1 ? "s" : ""})</span>` : "—"}</td>
+      <td class="n">${pct(x.useful_n, x.useful_pct)}</td><td class="n">${pct(x.not_useful_n, x.not_useful_pct)}</td>
+      <td class="n">${x.quiz_n ? `${num(x.quiz_avg)} / 100 <span class="muted small">(${x.quiz_n} tentative${x.quiz_n > 1 ? "s" : ""})</span>` : "—"}</td>
+      <td class="n"><b>${x.feedback_total}</b></td></tr>`).join("") || `<tr><td colspan="6" class="muted">Aucun retour pour l'instant : les notes, votes et mini-quiz des étudiants apparaîtront ici.</td></tr>`}</tbody></table></div>`;
+  bindSwitch(() => feedback(el));
+}
+
 /* 3. Étudiants : identifiant choisi (si l'étudiant l'a accepté), alias, pseudonyme ; jamais de mot de passe */
 async function students(el) {
   const r = await A(`/admin/students?source=${src()}`);
@@ -314,4 +336,4 @@ async function backups(el) {
   };
 }
 
-const VIEWS = { overview, resources, students, recommendations, privacy };
+const VIEWS = { overview, resources, feedback, students, recommendations, privacy };
