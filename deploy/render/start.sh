@@ -22,8 +22,15 @@ APP="uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers $WEB_CONCURRENCY
 
 if [ -n "${LITESTREAM_BUCKET:-}" ] && [ -n "${LITESTREAM_ACCESS_KEY_ID:-}" ] && [ -n "${LITESTREAM_SECRET_ACCESS_KEY:-}" ]; then
   echo "[organic] Persistance : restauration de $DB_PATH depuis le bucket ${LITESTREAM_BUCKET}/${LITESTREAM_PATH}"
-  litestream restore -config "$LITESTREAM_CONFIG" -if-db-not-exists -if-replica-exists "$DB_PATH"
-  exec litestream replicate -config "$LITESTREAM_CONFIG" -exec "$APP"
+  if litestream restore -config "$LITESTREAM_CONFIG" -if-db-not-exists -if-replica-exists "$DB_PATH"; then
+    exec litestream replicate -config "$LITESTREAM_CONFIG" -exec "$APP"
+  fi
+  # Restauration impossible (ex. limite quotidienne de transactions B2 : 403). Le site démarre quand même, mais SANS
+  # réplication : rien n'est écrit dans le bucket, dont les données restent intactes et seront restaurées au prochain
+  # redémarrage réussi. Les données créées pendant ce mode dégradé seront perdues à ce redémarrage.
+  echo "[organic] ERREUR : restauration depuis ${LITESTREAM_BUCKET} impossible (voir le message ci-dessus)." >&2
+  echo "[organic] MODE DÉGRADÉ : démarrage sans base restaurée et SANS réplication ; le bucket n'est pas modifié." >&2
+  exec $APP
 else
   echo "[organic] ATTENTION : aucune réplication configurée (LITESTREAM_*)."
   echo "[organic] Le disque Render gratuit est éphémère : comptes, interactions et versions du modèle seront PERDUS à chaque redémarrage ou redéploiement."
