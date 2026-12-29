@@ -255,9 +255,13 @@ async function saveFile(path, body) {
 async function backups(el) {
   const s = await A("/admin/backup/status");
   const db = s.database, ls = s.litestream;
-  const repl = !ls.configured ? `<b>non configurée</b> — sans les variables LITESTREAM_*, la base est perdue à chaque redémarrage de Render`
-    : ls.replicating_process ? "active : le processus Litestream est en cours d'exécution"
-    : "configurée, mais le processus Litestream n'est pas détecté (consulter les logs Render)";
+  const gen = ls.generation ? ` · génération ${esc(ls.generation)}` : "";
+  const lastWal = ls.last_local_wal_utc ? ` · dernière copie locale du WAL par Litestream : ${when(ls.last_local_wal_utc)}` : "";
+  const repl = {
+    active: `<b>Active</b> : processus Litestream en cours${gen}${lastWal}. L'envoi vers Backblaze B2 se confirme avec « Vérifier maintenant ».`,
+    non_configuree: `<b>Non configurée</b> — sans les variables LITESTREAM_*, la base est perdue à chaque redémarrage de Render`,
+    non_detectee: `<b>Non détectée</b> : aucun processus Litestream trouvé sur le serveur (consulter les logs Render)`,
+  }[ls.state] || `<b>Non vérifié</b> : l'état du processus n'a pas pu être déterminé depuis l'application. Consulter les logs Render ou « Vérifier maintenant ».`;
   el.innerHTML = `<h2 class="section-title">Gestion des sauvegardes de la base de données</h2>
     <table class="tbl"><tbody>
       <tr><th>Base de données active</th><td>${db.exists ? `${size(db.size_bytes)} (+ ${size(db.wal_bytes)} en attente dans le journal) · contrôle rapide : ${db.quick_check === "ok" ? "ok" : esc(db.quick_check)}` : "introuvable"}</td></tr>

@@ -161,21 +161,74 @@ def _litestream_config():
     return os.environ.get("LITESTREAM_CONFIG", "/etc/litestream.yml")
 
 
-def _parent_is_litestream():
-    """Vrai si l'application tourne sous `litestream replicate -exec …` (start.sh) : vérification réelle du processus."""
-    pid = os.getpid()
-    for _ in range(5):
-        try:
-            stat = Path(f"/proc/{pid}/stat").read_text()
-            ppid = int(stat.rsplit(")", 1)[1].split()[1])
-            if ppid <= 1:
-                return False
-            if Path(f"/proc/{ppid}/comm").read_text().strip() == "litestream":
+def _proc_comm(pid):
+    return Path(f"/proc/{pid}/comm").read_text().strip()
+
+
+def _proc_ppid(pid):
+    return int(Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[1])
+
+
+def _litestream_process():
+    """Le processus `litestream replicate` tourne-t-il ? True / False, ou None si /proc est illisible.
+
+    Sur Render, start.sh est le premier processus du conteneur et fait `exec litestream replicate -exec …` :
+    Litestream est donc le PID 1 et l'application son enfant direct (ppid = 1). Le PID 1 doit être examiné
+    comme les autres (l'ancienne version s'arrêtait dès ppid <= 1 et ne voyait jamais Litestream).
+    """
+    try:
+        pid = os.getpid()
+        for _ in range(6):                       # 1) ancêtres de l'application, PID 1 compris
+            ppid = _proc_ppid(pid)
+            if ppid <= 0:
+                break
+            if _proc_comm(ppid) == "litestream":
                 return True
             pid = ppid
-        except (OSError, ValueError, IndexError):
-            return False
-    return False
+        for d in Path("/proc").iterdir():        # 2) secours : tout processus `litestream replicate` visible
+            if d.name.isdigit():
+                try:
+                    if _proc_comm(d.name) == "litestream" and b"replicate" in (d / "cmdline").read_bytes():
+                        return True
+                except OSError:
+                    continue
+        return False
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def _litestream_local_state():
+    """Traces réelles laissées par Litestream à côté de la base : génération courante et dernière écriture
+    du WAL fantôme (.<base>-litestream/generations/<génération>/wal). Lecture seule."""
+    p = Path(DB_PATH)
+    meta = p.parent / f".{p.name}-litestream"
+    try:
+        gen = (meta / "generation").read_text().strip() or None
+    except OSError:
+        return {"generation": None, "last_local_wal_utc": None}
+    last = None
+    wal = meta / "generations" / gen / "wal" if gen else None
+    if wal and wal.is_dir():
+        times = [f.stat().st_mtime for f in wal.rglob("*") if f.is_file()]
+        if times:
+            last = datetime.fromtimestamp(max(times), timezone.utc).isoformat(timespec="seconds")
+    return {"generation": gen, "last_local_wal_utc": last}
+
+
+def _replication_state(configured):
+    """'active' (processus présent ET génération en cours), 'non_configuree', 'non_detectee' (vérifié : aucun
+    processus), sinon 'inconnu' (impossible à déterminer : aucun avertissement affirmé)."""
+    proc = _litestream_process()
+    local = _litestream_local_state()
+    if not configured:
+        state = "non_configuree"
+    elif proc is True and local["generation"]:
+        state = "active"
+    elif proc is False:
+        state = "non_detectee"
+    else:
+        state = "inconnu"
+    return {"state": state, "replicating_process": proc is True, **local}
 
 
 def status():
@@ -194,7 +247,7 @@ def status():
     ls = {"configured": configured,
           "binary": bool(_litestream_bin()),
           "config_file": Path(_litestream_config()).exists(),
-          "replicating_process": _parent_is_litestream(),
+          **_replication_state(configured),
           "bucket": os.environ.get("LITESTREAM_BUCKET") if configured else None,
           "endpoint_host": re.sub(r"^https?://", "", endpoint).split("/")[0] if configured and endpoint else None}
     return {"database": db, "litestream": ls,

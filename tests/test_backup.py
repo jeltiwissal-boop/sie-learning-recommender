@@ -94,6 +94,7 @@ def test_restore_can_never_target_the_active_database(client, admin_h, monkeypat
 
 
 def test_status_reports_real_state_and_no_secret(client, admin_h, monkeypatch):
+    monkeypatch.setattr(backup, "_proc_comm", lambda pid: "python3")  # aucun Litestream sur la machine de test
     s = client.get("/admin/backup/status", headers=admin_h).json()
     assert s["database"]["exists"] and s["database"]["quick_check"] == "ok"
     assert s["litestream"]["replicating_process"] is False  # pas de Litestream dans les tests : jamais affiché comme actif
@@ -105,3 +106,56 @@ def test_status_reports_real_state_and_no_secret(client, admin_h, monkeypatch):
     assert r.json()["litestream"]["configured"] is True
     assert "NE-DOIT-PAS-SORTIR" not in r.text
     assert "SECRET-NE-DOIT-PAS-SORTIR" not in backup._scrub("erreur: SECRET-NE-DOIT-PAS-SORTIR refusée")
+
+
+# ---- Détection de Litestream (indicateur « Réplication Litestream »)
+
+def _fake_proc(monkeypatch, chain, comms):
+    """chain : pid -> ppid ; comms : pid -> nom du processus (simulation de /proc, sans rien lancer)."""
+    monkeypatch.setattr(backup.os, "getpid", lambda: 100)
+    monkeypatch.setattr(backup, "_proc_ppid", lambda pid: chain[int(pid)])
+    monkeypatch.setattr(backup, "_proc_comm", lambda pid: comms.get(int(pid), "python3"))
+
+
+def _meta(tmp_gen=True):
+    meta = Path(DB_PATH).parent / f".{Path(DB_PATH).name}-litestream"
+    if tmp_gen:
+        (meta / "generations" / "0123456789abcdef" / "wal").mkdir(parents=True, exist_ok=True)
+        (meta / "generation").write_text("0123456789abcdef")
+        (meta / "generations" / "0123456789abcdef" / "wal" / "00000000.wal").write_bytes(b"x")
+    return meta
+
+
+def test_litestream_as_pid1_is_detected(monkeypatch):
+    """Cas réel de Render : start.sh -> exec litestream (PID 1) -> application (ppid = 1)."""
+    _fake_proc(monkeypatch, {100: 1, 1: 0}, {1: "litestream"})
+    assert backup._litestream_process() is True
+
+
+def test_litestream_absent_is_reported_only_when_verified(monkeypatch):
+    _fake_proc(monkeypatch, {100: 7, 7: 1, 1: 0}, {7: "sh", 1: "tini"})
+    assert backup._litestream_process() is False
+    assert backup._replication_state(True)["state"] == "non_detectee"
+
+
+def test_unreadable_proc_gives_unknown_not_a_warning(monkeypatch):
+    def boom(pid):
+        raise PermissionError("proc illisible")
+    monkeypatch.setattr(backup, "_proc_ppid", boom)
+    assert backup._litestream_process() is None
+    assert backup._replication_state(True)["state"] == "inconnu"
+
+
+def test_active_requires_process_and_current_generation(monkeypatch):
+    import shutil
+    _fake_proc(monkeypatch, {100: 1, 1: 0}, {1: "litestream"})
+    meta = Path(DB_PATH).parent / f".{Path(DB_PATH).name}-litestream"
+    shutil.rmtree(meta, ignore_errors=True)
+    assert backup._replication_state(True)["state"] == "inconnu"      # processus vu, aucune génération encore
+    try:
+        _meta()
+        st = backup._replication_state(True)
+        assert st["state"] == "active" and st["generation"] == "0123456789abcdef" and st["last_local_wal_utc"]
+        assert backup._replication_state(False)["state"] == "non_configuree"
+    finally:
+        shutil.rmtree(meta, ignore_errors=True)
